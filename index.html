@@ -31,6 +31,8 @@
 <div id="acccard" hidden><p>Welcome! This is your login card:</p><div class="card"><dl><dt>Username</dt><dd id="cardname"></dd><dt>Password</dt><dd id="cardpass"></dd></dl></div><p class="note">Copy it into your own notes now. The game does not keep your password, so it cannot show it again.</p><div class="row"><button id="cardcopy" class="main">Copy my card</button><button id="cardok">I saved it</button></div></div>
 <div id="accin" hidden><div class="card"><span id="accface"></span><div><h3 id="acchi">You are logged in!</h3><p id="accnote"></p></div></div><p id="accwhere" class="note"></p><div class="row"><button id="savenow" class="main">Save now</button><button id="goonline">Also save online</button><button id="logout">Log out</button></div></div>
 <div id="accask" hidden><p>You have two different ninjas. Which one do you want to keep? The other one will be replaced!</p><div class="two"><div class="card"><h3>On this computer</h3><p id="herenote"></p><button id="keephere">Keep this one</button></div><div class="card"><h3>In your account</h3><p id="therenote"></p><button id="keepthere">Keep this one</button></div></div></div>
+<form id="accmove" autocomplete="off" hidden><p>Paste the ninja code that you copied on the other website or phone.</p><label>Ninja code<input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="NINJA1..."></label><div class="row"><button id="usecode" class="main">Get my ninja</button><button id="moveback" type="button">Back</button></div></form>
+<div id="accshare"><p class="note">Playing on another website or phone too? Copy your code here and paste it there. Keep it secret, because it has your whole ninja in it!</p><div class="row"><button id="copycode">Copy my ninja code</button><button id="havecode">I have a code</button></div></div>
 <p id="accsay" role="status"></p></section></div>
 <div id="online" class="panel" hidden><section role="dialog" aria-label="Multiplayer"><header><h2>Multiplayer</h2><button id="netdone" class="main">Done</button></header>
 <p class="row"><span>Your ninja name: <b id="nick"></b></span><button id="newnick">New name</button></p>
@@ -63,6 +65,7 @@
 <script src="js/login.js"></script>
 <script src="js/players.js"></script>
 <script src="js/account.js"></script>
+<script src="js/transfer.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/titles.js"></script>
