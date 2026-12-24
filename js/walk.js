@@ -37,10 +37,12 @@ const Walk = (() => {
     const i = RUNNING.findIndex(key => key.at > at), a = RUNNING[i - 1], b = RUNNING[i], t = (at - a.at) / (b.at - a.at), soft = t * t * (3 - 2 * t), mix = part => a[part] + (b[part] - a[part]) * soft;
     return { thigh: mix('thigh') * Math.PI / 180, knee: mix('knee') * Math.PI / 180, flat: mix('flat') };
   };
-  const runningLeg = at => {
-    const { thigh, knee, flat } = between(at), shin = thigh - knee, bent = { x: Math.sin(thigh) * THIGH, y: Math.cos(thigh) * THIGH };
+  /* thigh and knee are in radians here. */
+  const bentLeg = ({ thigh, knee, flat }) => {
+    const shin = thigh - knee, bent = { x: Math.sin(thigh) * THIGH, y: Math.cos(thigh) * THIGH };
     return { knee: bent, foot: { x: bent.x + Math.sin(shin) * SHIN, y: bent.y + Math.cos(shin) * SHIN }, tilt: -shin * (1 - flat) };
   };
+  const runningLeg = at => bentLeg(between(at));
   /* How high the hip is above the ground: the leg on the ground carries it, and in between you fly. */
   const hipHeight = at => {
     const half = at % .5, stand = t => runningLeg(t).foot.y + ANKLE;
@@ -56,11 +58,17 @@ const Walk = (() => {
     return { legs, arms, elbows: arms.map(arm => 1.6 + .3 * arm), hip, bob: Math.abs(Math.sin(turn)), rise: hip - HIP };
   };
 
+  /* Flying: nothing moves like a step. speed goes from 0 (hovering, one knee up) to 1 (a dash, with both legs behind you). */
+  const flight = speed => {
+    const mix = (hover, dash) => hover + (dash - hover) * speed, leg = (thigh, knee) => ({ ...bentLeg({ thigh: thigh * Math.PI / 180, knee: knee * Math.PI / 180, flat: 0 }), forward: -.5, lift: 1 });
+    return { ...STILL, legs: [leg(mix(-14, -35), mix(40, 12)), leg(mix(62, -12), mix(105, 62))], arms: [mix(-.3, -1), mix(-.3, -1)], elbows: [mix(.6, .2), mix(.6, .2)], hip: HIP, stride: RUN.stride, swing: 1.2, lean: mix(.1, .55) };
+  };
+
   const pose = (time, running) => {
     if (!time) return STILL;
     const turn = time * SPEED, { stride, swing, lean } = running ? RUN : WALK;
     return { ...(running ? runPose : walkPose)(turn), sway: Math.sin(turn), stride, swing, lean }; // sway: your weight leans over the foot on the ground
   };
 
-  return { CYCLE, ANKLE, speed, advance, pose };
+  return { CYCLE, ANKLE, speed, advance, pose, flight };
 })();

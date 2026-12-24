@@ -24,6 +24,44 @@ const GREETINGS=[{id:'hi',text:'Hi!'},{id:'help',text:'Help me fight!'},{id:'fol
 const HELP={power:.5,reach:5,most:3};            // friends in battle. power: .5 is half your attack. reach: how close they must stand, in map squares
 const MAP_NAMES={town:'the wisteria village',dungeon:'the bamboo grove',village:'Snowbell Village',snow:'the Snowy Mountains',emberfall:'Emberfall Village',volcano:'the volcanoes',dojo:'a dojo',icedojo:'a dojo',firedojo:'a dojo',
   trail:'the quiet path',hollow:'Glowmoss Village',deep:'the Underground',cavedojo:'a dojo',caveinn:'the Moss Inn',caveshop:'the cave shop',cavehome:'a cave house'};
+// Villagers greet you. close: how near you must be. time: seconds one hello takes. gap: seconds before somebody else may start.
+// forget: seconds you must be away before they greet you again
+const WELCOME={close:2.8,time:3,gap:2.4,forget:6};
+const HELLOS={
+  elder:{move:'bow',says:['Ah, my young ninja!','Good to see you!','The wisteria missed you.']},
+  smith:{move:'wave',says:['Hey there! Need a sword?','Hot steel, fresh today!','Welcome, welcome!']},
+  tea:{move:'wave',says:['Hello, dear! Tea?','Come in, sit down!','You look hungry!']},
+  kid:{move:'jump',says:['It is you! It is you!','Hi hi hi!','Can I be a ninja too?']},
+  nekomi:{move:'cheer',says:['Meow! Hello!','Do you smell fish too?','Purrfect day, right?']},
+  mei:{move:'wave',says:['Come in from the cold!','Hello! Warm soup?','A bed is ready for you!']},
+  goro:{move:'wave',says:['Hello, customer!','Best prices in the snow!','Come look at my stuff!']},
+  chief:{move:'bow',says:['Greetings, brave one.','You honor our village.','Stay warm, young ninja.']},
+  pon:{move:'jump',says:['Hi! Snowball fight?','You came back!','Look, look, a ninja!']},
+  fisher:{move:'wave',says:['Shhh... oh, hello!','Hi! Mind the fish.','Nice to see you!']},
+  guard:{move:'bow',says:['Safe travels, ninja!','All quiet at the gate.','Good day!']},
+  akari:{move:'wave',says:['Hello! Come and rest!','You are here! Hooray!','Mind the hot floor!']},
+  kazan:{move:'wave',says:['Hot deals! Very hot!','Hey, ninja! Over here!','Hello, my friend!']},
+  homura:{move:'bow',says:['Your fire burns bright.','Greetings, young flame.','It is good to see you.']},
+  hibi:{move:'jump',says:['Hi! I love salamanders!','Woah, a real ninja!','Hey! Hey! Over here!']},
+  kaji:{move:'cheer',says:['Hello! Lunch is ready!','Do you like it spicy?','My best customer!']},
+  rin:{move:'bow',says:['Ninja! Good to see you.','The gate is safe.','Be careful out there!']},
+  aiko:{move:'wave',says:['Over here! Hello!','Come warm your hands!','You look cold!']},
+  tama:{move:'bow',says:['Hello, child from above.','Mind your step, dear.','What a lovely surprise!']},
+  pip:{move:'jump',says:['Hi! Button says hi too!','You are back! Yay!','Look how I glow!']},
+  nagi:{move:'wave',says:['Hello! Fish are asleep.','Hey there, sky person!','Quiet day. Nice, right?']},
+  oboro:{move:'bow',says:['Hello. I heard you coming.','Watch the dark, ninja.','Good to see you.']},
+  mosu:{move:'wave',says:['Welcome to the Moss Inn!','Soft beds, no bugs!','Hello! Sleepy?']},
+  sabi:{move:'wave',says:['Welcome to my shop!','Shiny things! Look!','Hello, hello!']},
+  sumi:{move:'cheer',says:['A visitor! How lovely!','Come in, come in!','Hello, dear!']},
+  dot:{move:'jump',says:['Hi! Want to play?','You came to my house!','Boo! Haha!']},
+  master:{move:'bow',says:['Ready to train?','Welcome to my dojo.','Show me your spirit!']},
+  dreamer:{move:'wave',says:['I dreamed you would come.','Hello, sleepy ninja.','Breathe in... hello!']}};
+// What villagers also say after you beat the boss of their village
+const THANKS={
+  town:{after:'won',says:['Our hero is here!','Thank you for the light!']},
+  village:{after:'wonSnow',says:['You beat the yeti! Wow!','Thank you for the sunshine!']},
+  emberfall:{after:'wonFire',says:['The phoenix burns again!','You saved our village!']},
+  hollow:{after:'wonDeep',says:['You brought our star back!','Our light from above!']}};
 const FALL_AT=13;                                // how far right the ground breaks on the quiet path
 const HOLE={x:14.2,y:7,wide:2.7,high:1.5};       // the hole that stays there after your first fall, in map squares
 // Where the dream guides can send you, once you have been there. known: what the hero needs. x and y: where you wake up.
@@ -189,13 +227,42 @@ const CLONES=[{home:[-.19,-16],attack:[.74,10]},{home:[.2,-16],attack:[1.2,2]},{
 // Modes you win from the bosses. attack: 2 means double. You can use one while you wear its charm. wins: beating this boss gives you the charm.
 // marks: the dark mark across your face: its shape, its color, and its color on a mask. aura: glow, three flames from back to front, the light inside, and two kinds of sparks.
 const MODE_REST=10;                              // after a mode ends, you wait this many turns before the next one
+const MASTERY={perUse:10,max:100};                // how fast you master a mode. At the max, its true form (max) wakes up
+// clothes: the color they turn into, and how much. pulse means they flash. air: what happens to the battlefield
 const MODES=[
   {id:'oni',name:'Oni mode',charm:'heart',wins:'won',turns:5,attack:2,shout:'The Oni heart burns... ONI MODE!',you:'You are an oni!',mood:'Too angry!',end:'The dark aura fades. You are a ninja again.',
-    marks:{shape:'flame',skin:'#1c0508',mask:'#ff4a3c'},aura:{glow:'#ff1f2b',flames:['#d3121f','#0a0407','#8f0d18'],heart:'#ff3a35',sparks:['#ff4a3c','#0a0407']}},
+    marks:{shape:'flame',skin:'#1c0508',mask:'#ff4a3c'},aura:{glow:'#ff1f2b',flames:['#d3121f','#0a0407','#8f0d18'],heart:'#ff3a35',sparks:['#ff4a3c','#0a0407']},
+    max:{name:'True Oni',attack:3,shout:'A horn breaks out of your head... TRUE ONI!',you:'You are a true oni!',mood:'Pure anger!',wear:{horn:1},clothes:{color:'#0a0306',amount:.72},air:'dark',
+      aura:{glow:'#8f0014',flames:['#5c0610','#050102','#2a0308'],heart:'#a80f1c',sparks:['#ff2a2a','#0a0407']}}},
   {id:'frozen',name:'Frozen mode',charm:'crown',wins:'wonSnow',turns:5,attack:3,shout:'The Yeti crown turns ice cold... FROZEN MODE!',you:'You are frozen!',mood:'Too cold!',end:'The ice melts away. You are a ninja again.',
-    marks:{shape:'frost',skin:'#0f2350',mask:'#bfeaff'},aura:{glow:'#8fdcff',flames:['#6cc6f7','#f4fcff','#a9e2ff'],heart:'#ffffff',sparks:['#ffffff','#8fdcff']}},
+    marks:{shape:'frost',skin:'#0f2350',mask:'#bfeaff'},aura:{glow:'#8fdcff',flames:['#6cc6f7','#f4fcff','#a9e2ff'],heart:'#ffffff',sparks:['#ffffff','#8fdcff']},
+    max:{name:'True Frozen',attack:4.5,shout:'Ice crystals grow all over you... TRUE FROZEN!',you:'You are ice itself!',mood:'Frozen solid!',wear:{ice:1},clothes:{color:'#a9defc',amount:.6},air:'cold',
+      aura:{glow:'#4fb4ff',flames:['#2f86e0','#ffffff','#8fdcff'],heart:'#ffffff',sparks:['#ffffff','#4fb4ff']}}},
   {id:'inferno',name:'Inferno mode',charm:'sun',wins:'wonFire',turns:5,attack:5,shout:'The Infernal crown explodes with fire... INFERNO MODE!',you:'You are on fire!',mood:'Too hot!',end:'The fire goes out. You are a ninja again.',
-    marks:{shape:'blaze',skin:'#4a0d06',mask:'#ffd93b'},aura:{glow:'#ff7a1f',flames:['#e32a14','#ff8a1c','#ffd93b'],heart:'#fff2a0',sparks:['#ffd93b','#ff5a1f']}}];
+    marks:{shape:'blaze',skin:'#4a0d06',mask:'#ffd93b'},aura:{glow:'#ff7a1f',flames:['#e32a14','#ff8a1c','#ffd93b'],heart:'#fff2a0',sparks:['#ffd93b','#ff5a1f']},
+    max:{name:'True Inferno',attack:7,shout:'Lava runs through you and the ground melts... TRUE INFERNO!',you:'You are lava!',mood:'Way too hot!',wear:{lava:1},clothes:{color:'#2a0d08',amount:.8},air:'melt',
+      aura:{glow:'#ffc23a',flames:['#ff6a14','#ffe04a','#fff6c0'],heart:'#ffffff',sparks:['#fff2a0','#ff7a1c']}}},
+  // wear: what changes on you besides the sword
+  {id:'angel',name:'Angelic Guide',charm:'starheart',wins:'wonDeep',turns:5,attack:10,shout:'A white wing opens behind you... ANGELIC GUIDE!',you:'You are an angel!',mood:'Too bright!',end:'The wing folds away. You are a ninja again.',
+    wear:{hair:'#ffffff',wing:1},clothes:{color:'#ffffff',pulse:1},aura:{glow:'#ffe08a',flames:['#ffcf4a','#ffffff','#ffe9a0'],heart:'#ffffff',sparks:['#ffffff','#ffd75e']},
+    max:{name:'True Angel',attack:13,shout:'A second wing opens under a golden halo... TRUE ANGEL!',you:'You are a true angel!',wear:{hair:'#ffffff',wing:2,halo:1},clothes:{color:'#ffffff',amount:1},air:'warm',
+      aura:{glow:'#ffc24d',flames:['#ffb52e','#fffbe8','#ffe08a'],heart:'#ffffff',sparks:['#fff6d8','#ffb52e']}}}];
+// The cutscene after the last boss. time: seconds. hits: when the big hits land, from 0 (start of the scene) to 1 (end).
+const FINALE=[
+  {id:'rise',time:3.8,who:'THE ONE BELOW THE WORLD',say:'NO... THE DARK DOES NOT LOSE. GET UP AND FIGHT ME!'},
+  {id:'clash',time:9.5,hits:[.08,.17,.27,.36,.46,.55,.65,.74,.84,.94]},
+  {id:'beams',time:4.6,hits:[.16,.45,.7],who:'THE ONE BELOW THE WORLD',say:'YOUR LIGHT... IS TOO SMALL!'},
+  {id:'smash',time:2.4,hits:[.28,.5]},
+  {id:'hurt',time:4.2,who:'You',say:'I... I cannot get up... Everything hurts... It is so dark...'},
+  {id:'memory',place:'town',people:['elder','kid'],time:3,who:'Elder Fuji',say:'You are braver than you think, young one.'},
+  {id:'memory',place:'village',people:['chief','pon'],time:3,who:'Pon',say:'You made the sun come back! You are my hero!'},
+  {id:'memory',place:'emberfall',people:['homura','hibi'],time:3,who:'Chief Homura',say:'You burn brighter than any lava.'},
+  {id:'memory',place:'hollow',people:['tama','pip'],time:3,who:'Grandma Tama',say:'You are our light down here, child.'},
+  {id:'memory',place:'town',people:['elder','homura','tama','pon'],cat:1,time:3.2,who:'Everybody',say:'GET UP! WE BELIEVE IN YOU!'},
+  {id:'awaken',time:6.5,hits:[.5],who:'You',say:'They are all with me. I am not alone... and I am not finished!'},
+  {id:'strike',time:4.6,hits:[.4],who:'You',say:'This light is from ALL of us!'},
+  {id:'dawn',time:4.6,who:'Narrator',say:'The darkness breaks like an egg, and the First Star flies free.'}];
+const CLASH_SPOTS=[[.5,.12],[.3,.6],[.68,.75],[.27,.25],[.72,.4],[.45,.85],[.33,.2],[.62,.55],[.3,.9],[.5,.45]]; // where each hit of the clash lands: right, up
 const FIRST_HIT={sneak:1.5,caught:.4};           // how hard the free first hit is, for you and for angry monsters
 const HERO_SPEED={walk:2.5,run:5};                // map squares per second. Walking is as fast as an angry monster
 // How monsters act. notice: how close you get before they see you. surprise: seconds they stare first.
