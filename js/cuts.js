@@ -2,12 +2,13 @@
 const Cuts = (() => {
   const LIFE = .3; // seconds one cut is on screen
 
-  /* The cuts for one hit. grade comes from Timing: 0 miss, 1 hit, 2 perfect. */
-  const plan = (kind, grade) => {
+  /* The cuts for one hit. grade comes from Timing: 0 miss, 1 hit, 2 perfect. In a mode, its aura sets every cut that hits on fire. */
+  const plan = (kind, grade, aura) => {
     const { color, size, angles } = CUTS[grade ? kind : 'miss'], gap = angles.length > 4 ? .06 : .08;
     const cuts = angles.map((angle, i) => ({ angle, size, color, wait: i * gap, time: 0 }));
     if (grade === 2) cuts.push({ ...PERFECT_CUT, wait: cuts.length * gap, time: 0 });
-    return cuts;
+    if (!aura || !grade) return cuts;
+    return cuts.map(cut => ({ ...cut, fire: aura, color: cut.color === PERFECT_CUT.color ? cut.color : aura.glow }));
   };
 
   /* 0 when a cut starts, 1 when it is over. */

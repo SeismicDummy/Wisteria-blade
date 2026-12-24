@@ -8,8 +8,8 @@ const Modes = (() => {
   const transform = (form, mode) => Object.assign(form, { mode, left: mode.turns, rest: 0 });
   const power = form => active(form)?.attack || 1;
 
-  /* The same ninja, with marks on the face. */
-  const look = (person, mode) => ({ ...person, marks: mode.marks });
+  /* The same ninja, with marks on the face and a burning sword. */
+  const look = (person, mode) => ({ ...person, marks: mode.marks, fire: mode.aura });
 
   /* Call after each of your turns. Returns the mode at the moment it ends, or null. */
   const endTurn = form => {

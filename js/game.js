@@ -126,14 +126,29 @@ const EXTRAS={
   freckles(c,o,fx,back){if(!back)for(const s of[-1,1])for(const[x,y]of[[6.500,-34.500],[9.500,-35.500],[8.200,-32.500]])E(c,'#a5583acc',s*x+fx,y,1)},
   scar(c,o,fx,back){if(!back)L(c,'#a8323a',1.800,`M${7.500+fx} -48 L${3.500+fx} -32.500 M${3.200+fx} -44 L${8+fx} -42 M${2.800+fx} -36.500 L${7+fx} -35`)},
   bandage(c,o,fx,back){if(back)return;c.save();c.translate(fx,-36);c.rotate(-.12);RR(c,'#f5dfc0',-5.500,-2,11,4,1.800);RR(c,'#dfb98c',-1.800,-2,3.600,4);c.restore()}};
-/* oni mode: curse marks under the eyes, on the cheeks, nose, forehead and chin */
-const faceMarks=(c,fx,col,forehead)=>{c.save();c.translate(fx*.85,0);L(c,col,1.7,'M-8.500 -34 Q-5.500 -32 -2.800 -33.800 M8.500 -34 Q5.500 -32 2.800 -33.800');L(c,col,1.5,'M-11 -38 L-9.500 -32.500 L-5.500 -30.300 M11 -38 L9.500 -32.500 L5.500 -30.300 M-2 -37.500 L0 -35.800 L2 -37.500 M0 -31.500 L0 -29.500');if(forehead)L(c,col,1.5,'M-3 -49.500 L0 -45.500 L3 -49.500');c.restore()};
+/* the dark mark across your face in a mode: one piece on each cheek and one between the eyes. Nothing under the nose, or it looks like a mustache */
+const both=(c,draw)=>{for(const k of[-1,1]){c.save();c.scale(k,1);draw();c.restore()}};
+const FACE_MARKS={
+  /* small flames that climb up next to the eyes */
+  flame(c,col){both(c,()=>P(c,col,'M11.400 -33.400 Q12.400 -38 10.600 -42.500 Q10.500 -38.400 9.200 -36 Q8.400 -34.700 7 -35.600 Q6.600 -33.400 8 -32.600 Q9.700 -32 11.400 -33.400Z'));P(c,col,'M0 -37.500 Q-2 -40.500 0 -46 Q2 -40.500 0 -37.500Z')},
+  /* cold wind that curls on the cheeks, and an ice crystal */
+  frost(c,col){both(c,()=>L(c,col,1.500,'M11.500 -38 Q11.600 -32.400 8 -32 Q5 -32.400 5.800 -34.400 Q7 -35.600 8 -34.200'));P(c,col,'M0 -46.500 L1.600 -42 L0 -37.500 L-1.600 -42Z')},
+  /* cracks, like in hot lava */
+  blaze(c,col){both(c,()=>L(c,col,1.300,'M6 -36.200 L8 -34 L6 -32.600 L7 -30.400 M8 -34 L11 -37'));L(c,col,1.300,'M.8 -46 L-.9 -42.800 L.9 -40.600 L0 -37.500')}};
+/* draws the mark only on the face, also when you look to the side. */
+const faceMarks=(c,fx,{shape,skin,mask},covered)=>{c.save();c.beginPath();c.ellipse(fx*.7,-40,12.5,11.5,0,0,TAU);c.clip();c.translate(fx,0);FACE_MARKS[shape](c,covered?mask:skin);c.restore()};
 /* oni, frozen and inferno mode: flames behind the hero, then sparks that float up beside them */
 const auraFlame=(c,col,w,h,speed)=>{const n=7,t=calm?0:now*speed,tip=i=>h*(.42+.58*Math.sin(Math.PI*(i+.5)/n))*(1+.1*Math.sin(t+i*2.3));c.fillStyle=col;c.beginPath();c.moveTo(-w*.6,4);
   for(let i=0;i<n;i++){const x=-w+2*w*(i+.5)/n,end=-w+2*w*(i+1)/n,sway=Math.sin(t*.7+i*1.7)*4;if(!i)c.quadraticCurveTo(-w*1.25,-h*.2,x+sway,-tip(i));else c.quadraticCurveTo(x-w/n,-tip(i)*.8,x+sway,-tip(i));if(i<n-1)c.quadraticCurveTo(x+w/n*.6,-tip(i)*.8,end,-Math.min(tip(i),tip(i+1))*.72)}
   c.quadraticCurveTo(w*1.25,-h*.2,w*.6,4);c.fill()};
 const auraBack=(c,{glow:light,flames,heart})=>{glow(c,0,-42,88,light+'99');auraFlame(c,flames[0],40,108,7);auraFlame(c,flames[1],35,97,6);auraFlame(c,flames[2],25,76,8);glow(c,0,-36,38,heart+'cc')};
 const auraFront=(c,{sparks})=>{for(let i=0;i<10;i++){const k=((calm?0:now*.55)+seed(i+1))%1;E(c,sparks[i%3?0:1],(i%2?1:-1)*(21+seed(i+20)*18)+Math.sin(k*6+i)*3,-k*100,1.5*(1-k)+.3,2.6*(1-k)+.5)}};
+/* flames that always go straight up from a line of points, like a burning blade. size is how tall they get */
+const blaze=(c,{flames,heart},points,size)=>{[[flames[0],1],[flames[2],.72],[heart,.42]].forEach(([col,part],layer)=>{c.fillStyle=col;points.forEach(([x,y],i)=>{const t=calm?i:now*9+i*2.1+layer,h=size*part*(.75+.25*Math.sin(t)),w=size*.22*(.5+part*.5),lean=Math.sin(t*.6)*size*.12;
+  c.beginPath();c.moveTo(x-w,y);c.quadraticCurveTo(x-w,y-h*.45,x+lean,y-h);c.quadraticCurveTo(x+w,y-h*.45,x+w,y);c.quadraticCurveTo(x,y+w*.8,x-w,y);c.fill()})})};
+/* the sword in your hand. In a mode it is a blade of light: white inside, glowing outside, and on fire */
+const heldSword=(c,{edge,fire},turn)=>{if(fire){const at=r=>[15+Math.sin(turn)*r,-17-Math.cos(turn)*r];glow(c,...at(24),30,fire.glow+'88');blaze(c,fire,[10,15,20,25,30,35,39].map(at),27)}
+  c.save();c.translate(15,-17);c.rotate(turn);const color=fire?fire.glow:edge;if(color)L(c,color+'66',fire?11:15,'M0 -6 L0 -40');if(!fire)L(c,'#1b1430',7,'M0 -5 L0 -38');L(c,color||'#f4f2fb',fire?6.500:4,'M0 -5 L0 -38');if(color)L(c,'#fff',fire?3:1.5,'M0 -7 L0 -36');L(c,'#ffd98a',4,'M-5 -5 L5 -5');L(c,'#e8452f',4.5,'M0 -3 L0 5');c.restore()};
 /* people: feet at 0,0. dir 0 down, 1 up, 2 left, 3 right */
 function person(c,o,dir=0,step=0){if(detail&&c===X)return block(k=>person(k,o,dir,step),MAN);
   const s=Math.sin(step*11)*(step?5:0),fx=dir==2?-5:dir==3?5:0,back=dir==1,w=Math.sin(now*4)*3;
@@ -142,7 +157,7 @@ function person(c,o,dir=0,step=0){if(detail&&c===X)return block(k=>person(k,o,di
   const fit=OUTFITS[o.clothes]||{},leg=fit.leg?.(o)||o.leg||'#1c1836';if(!back)fit.behind?.(c,o,w);
   RR(c,leg,-9,-13+Math.max(0,s)*-.6,7,13,3);RR(c,leg,2,-13+Math.max(0,-s)*-.6,7,13,3);
   const style=!o.hood&&HAIR[o.style],side=dir==3?-1:1,hang=()=>{if(style?.hang){c.save();c.scale(side,1);style.hang(c,o,w);c.restore()}};if(!back)hang();
-  if(o.blade&&!back&&o.swing==null){if(o.edge)L(c,o.edge+'66',10,'M-16 -12 L16 -44');L(c,o.edge||'#d9d4e8',4,'M-16 -12 L16 -44')}
+  if(o.blade&&!back&&o.swing==null&&!o.fire){if(o.edge)L(c,o.edge+'66',10,'M-16 -12 L16 -44');L(c,o.edge||'#d9d4e8',4,'M-16 -12 L16 -44')}
   P(c,fit.inner||o.robe,'M-11 -31 Q0 -36 11 -31 L14 -9 Q0 -5 -14 -9Z');P(c,'#0003','M3 -34 Q8 -33 11 -31 L14 -9 Q8 -6 3 -6Z');
   if(!fit.plain)RR(c,o.sash||'#e8452f',-13,-20,26,5,2);fit.body?.(c,o,back);
   if(!o.lifting){RR(c,armColor(o),-17,-30+s*.5,7,15,4);RR(c,armColor(o),10,-30-s*.5,7,15,4);if(fit.sleeve)for(const k of[-1,1]){c.save();c.translate(k*13.5,-k*s*.5);c.scale(k,1);fit.sleeve(c,o,k);c.restore()}E(c,o.skin||'#f3c9a0',-13.5,-14+s*.5,3.4);E(c,o.skin||'#f3c9a0',13.5,-14-s*.5,3.4);}
@@ -158,9 +173,9 @@ function person(c,o,dir=0,step=0){if(detail&&c===X)return block(k=>person(k,o,di
   }
   if(o.band){RR(c,o.band,-16,-53,32,6,3);if(!back)RR(c,'#e6e2f2',-6+fx,-54,12,8,2)}
   EXTRAS[o.extra]?.(c,o,fx,back,w);
-  if(o.marks&&!back)faceMarks(c,fx,o.extra=='mask'?o.marks.mask:o.marks.skin,!o.band);
-  if(o.swing!=null){c.save();c.translate(15,-17);c.rotate(-1.3+o.swing*2.9);if(o.edge)L(c,o.edge+'66',15,'M0 -6 L0 -40');L(c,'#1b1430',7,'M0 -5 L0 -38');L(c,o.edge||'#f4f2fb',4,'M0 -5 L0 -38');if(o.edge)L(c,'#fff',1.5,'M0 -7 L0 -36');L(c,'#ffd98a',4,'M-5 -5 L5 -5');L(c,'#e8452f',4.5,'M0 -3 L0 5');c.restore()}
-  if(o.blade&&back){L(c,'#4a3a2a',6,'M-12 -14 L12 -40');L(c,'#e8452f',5,'M12 -40 L18 -47')}
+  if(o.marks&&!back)faceMarks(c,fx,o.marks,o.extra=='mask');
+  if(o.swing!=null)heldSword(c,o,-1.3+o.swing*2.9);else if(o.fire&&!o.lifting)heldSword(c,o,.8);
+  if(o.blade&&back&&!o.fire){L(c,'#4a3a2a',6,'M-12 -14 L12 -40');L(c,'#e8452f',5,'M12 -40 L18 -47')}
 }
 /* every account made in the game has its own saved ninja and look. player is '' for everybody else */
 const PLAYER_KEY='wisteria-blade-player';let player=(()=>{try{return localStorage.getItem(PLAYER_KEY)||''}catch{return''}})();const own=key=>player?key+':'+player:key;
@@ -173,6 +188,7 @@ const stride=(s,size)=>s?Math.sin(s*7)*size:0;
 const bigGolem=(c,o,s,k0)=>{const k=stride(s,5);E(c,'#0004',0,0,32,8);P(c,k0[0],`M-21 ${-24-Math.max(0,k)|0} l16 0 l2 ${24} l-21 0Z M5 ${-24-Math.max(0,-k)|0} l16 0 l3 ${24} l-21 0Z`);c.translate(0,-Math.abs(k)*.4);
   P(c,k0[1],'M-30 -62 L-46 -50 L-49 -26 L-42 -12 L-30 -18 L-31 -40Z M30 -62 L46 -50 L49 -26 L42 -12 L30 -18 L31 -40Z');P(c,k0[2],'M-30 -62 L-46 -50 L-47 -40 L-31 -48Z');P(c,k0[3],'M-31 -62 L-12 -72 L18 -71 L32 -58 L26 -26 L-24 -24Z');P(c,k0[0],'M18 -71 L32 -58 L26 -26 L4 -25 L14 -48Z');P(c,k0[2],'M-31 -62 L-12 -72 L2 -71 L-10 -50Z');P(c,k0[4],'M-6 -46 L4 -52 L10 -42 L2 -34Z');
   P(c,k0[5],'M-15 -70 L-18 -84 L-8 -94 L8 -93 L17 -82 L14 -69Z');P(c,k0[1],'M8 -93 L17 -82 L14 -69 L2 -70Z');P(c,k0[4],'M-18 -84 L-8 -94 L0 -93 L-8 -82Z');for(const x of[-7,7])P(c,o.mad?'#ff3b2f':k0[6],`M${x-4} -82 L${x+4} -82 L${x+2} -77 L${x-3} -77Z`);if(o.mad)L(c,k0[6],3.500,'M-13 -88 L-3 -83 M13 -88 L3 -83');P(c,k0[7],'M-20 -70 Q-10 -78 0 -71 Q10 -77 20 -69 Q10 -64 0 -67 Q-10 -63 -20 -70Z')};
+const MOLE_FINGERS=[-.5,.22,.94,1.66];           // which way each finger of a paw points, with a claw at the end
 const ART={
  dummy(c,o){E(c,'#0003',0,0,20,6);RR(c,'#5a3324',-4,-40,8,40,2);L(c,'#7a4a2a',7,'M-27 -36 L27 -36');P(c,'#e0b860','M-14 -44 Q0 -50 14 -44 L16 -12 L9 -16 L4 -9 L-3 -15 L-9 -9 L-16 -13Z');L(c,'#b98a35',2,'M-7 -40 L-8 -18 M0 -42 L0 -20 M7 -40 L8 -18');RR(c,'#c9503c',-15,-30,30,5,2);E(c,'#e0b860',0,-57,14,13);RR(c,'#c9503c',-14,-62,28,5,2);L(c,'#5a3324',2.5,'M-8 -56 l5 5 m0 -5 l-5 5 M3 -56 l5 5 m0 -5 l-5 5')},
  hero(c,o,d,s){if(o.aura)auraBack(c,o.mode.aura);person(c,{...(o.mode?Modes.look(HERO,o.mode):HERO),swing:o.swing,lifting:o.lifting,edge:S?Forge.color(S):''},d,s);if(o.aura)auraFront(c,o.mode.aura)},
@@ -233,7 +249,7 @@ const ART={
   for(const[x,y,r]of[[-6,-26,4],[6,-26,4],[-11,-31,2.500],[11,-31,2.500]]){E(c,'#fff',x,y,r);E(c,o.mad?'#d81f1f':'#22183b',x,y,r*.55)}if(o.mad)L(c,'#1c1548',3,'M-12 -34 L-2 -30 M12 -34 L2 -30');P(c,'#d6f8ff','M-6 -17 L-3 -7 L-1 -16Z M6 -17 L3 -7 L1 -16Z')},
  angler(c,o,d,s){const b=calm?0:Math.sin(now*2.4)*4,t=calm?0:Math.sin(now*7)*5;E(c,'#0004',0,0,28,6);c.translate(0,-14+b);P(c,'#1c3570',`M22 -26 L46 ${-44+t|0} L42 -26 L46 ${-8+t|0}Z`);P(c,'#1c3570','M-4 -48 L14 -62 L18 -42Z');E(c,'#285099',0,-26,30,24);P(c,'#1c3570','M4 -49 Q30 -46 30 -26 Q28 -4 2 -2 Q22 -24 4 -49Z');P(c,'#0b1024','M-30 -26 Q-14 -28 -4 -14 Q-12 -5 -22 -8 Q-30 -14 -30 -26Z');P(c,'#fff','M-28 -25 l3 8 l3 -8z M-21 -25 l3 8 l3 -7z M-14 -22 l2 7 l4 -5z M-23 -9 l3 -6 l2 7z M-15 -7 l2 -6 l3 6z');E(c,'#fff',-9,-34,6);E(c,o.mad?'#d81f1f':'#22183b',-10,-33,3);if(o.mad)L(c,'#0b1024',3.500,'M-18 -42 L-4 -39');
   L(c,'#3f6fc0',3,'M-2 -48 Q-14 -78 -34 -66');glow(c,-36,-60,34,'#fff2a8cc');E(c,'#ffe14d',-36,-60,6.500);E(c,'#fff',-37,-62,3)},
- mole(c,o,d,s){const k=stride(s,5);E(c,'#0004',0,0,34,8);for(const x of[-12,12])E(c,'#c98a94',x,-3-Math.max(0,x<0?k:-k),10,5);P(c,'#4a4066','M-28 -8 Q-34 -62 0 -66 Q34 -62 28 -8 Q0 2 -28 -8Z');P(c,'#5f5480','M-28 -8 Q-34 -62 0 -66 Q-18 -44 -14 -5 Q-22 -5 -28 -8Z');for(const e of[-1,1]){c.save();c.scale(e,1);L(c,'#4a4066',12,'M24 -38 L36 -26');E(c,'#c98a94',38,-22,10,9);for(const i of[0,1,2])P(c,'#f5ead2',`M${30+i*7} -18 L${33+i*7} -1 L${37+i*7} -17Z`);c.restore()}
+ mole(c,o,d,s){const k=stride(s,5);E(c,'#0004',0,0,34,8);for(const x of[-12,12])E(c,'#c98a94',x,-3-Math.max(0,x<0?k:-k),10,5);P(c,'#4a4066','M-28 -8 Q-34 -62 0 -66 Q34 -62 28 -8 Q0 2 -28 -8Z');P(c,'#5f5480','M-28 -8 Q-34 -62 0 -66 Q-18 -44 -14 -5 Q-22 -5 -28 -8Z');for(const e of[-1,1]){c.save();c.scale(e,1);L(c,'#4a4066',12,'M24 -38 L36 -26');for(const turn of MOLE_FINGERS){c.save();c.translate(37,-25);c.rotate(turn);P(c,'#f5ead2','M8 -3 Q18 -3.400 24.500 2.500 Q16 3.400 8 3Z');E(c,'#c98a94',8,0,5,3.900);c.restore()}E(c,'#c98a94',37,-25,9,8.500);E(c,'#dba3ab',35.500,-27,4.500,3.500);c.restore()}
   E(c,'#e8a0ac',0,-38,8,6.500);E(c,'#ffc4cc',-2,-40,3,2);RR(c,'#ffb52e',-19,-59,38,12,5);for(const x of[-9,9]){E(c,'#131b37',x,-53,7);E(c,o.mad?'#ff4a3c':'#8fe9ff',x,-53,4.500)}L(c,'#241d3a',2.500,'M-7 -26 Q0 -21 7 -26');P(c,'#fff','M-4 -24 h8 v6 h-8Z')},
  eel(c,o,d,s){const t=calm?0:now*3;E(c,'#1b86c9aa',0,0,34,9);E(c,'#8fe9ff88',0,-1,24,5);c.lineCap='round';for(const[col,w]of[['#1d5a72',21],['#2f8fa8',15]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(20,-2);c.bezierCurveTo(44+Math.sin(t)*4,-34,-2,-34,6+Math.sin(t)*3,-58);c.quadraticCurveTo(8,-76,-14,-72);c.stroke()}c.strokeStyle='#ffe14d';c.lineWidth=2.500;c.beginPath();c.moveTo(24,-10);c.bezierCurveTo(40+Math.sin(t)*4,-34,0,-36,10+Math.sin(t)*3,-60);c.stroke();
   P(c,'#2f8fa8','M2 -86 Q-22 -92 -40 -72 Q-34 -62 0 -60Z');P(c,'#1d5a72','M4 -84 L22 -98 L14 -78 L24 -70 L4 -64Z');P(c,'#0b1024','M-38 -71 L-14 -70 L-32 -65Z');P(c,'#fff','M-34 -71 l2 5 l2 -5z M-26 -71 l2 5 l2 -5z');E(c,'#fff',-14,-79,5);E(c,o.mad?'#d81f1f':'#22183b',-15,-78.500,2.700);if(o.mad)L(c,'#0b2a38',3,'M-23 -86 L-10 -83');if(calm||now*2%1<.6)L(c,'#fff2a8',2.500,'M30 -44 L38 -52 L36 -42 L44 -48 M-22 -50 L-30 -44 L-26 -40 L-34 -34')},
@@ -820,7 +836,7 @@ const burst=(who,col,n=14)=>{for(let i=0;i<n;i++){const a=R()*TAU,v=60+R()*200;B
 async function ring(who,ms){const kind=who=='foe'?'attack':'block',end=Timing.END[kind];B.ring={who,v:1};const r=B.ring;let hit=null;
   await Promise.race([tween(r,'v',end,ms*opt('timing')*(1-end)),onPress().then(()=>hit=r.v)]);press=null;B.ring=null;return Timing[kind](hit)}
 /* start the sword cuts for this hit, and give back how long they take in ms */
-function showCuts(kind,grade){const plan=Cuts.plan(kind,grade);B.cuts.push(...plan);for(const c of plan)SFX.cut(c.wait);B.swing=0;tween(B,'swing',1,170);return Cuts.length(plan)*1000}
+function showCuts(kind,grade){const plan=Cuts.plan(kind,grade,Modes.active(B.form)?.aura);B.cuts.push(...plan);for(const c of plan)SFX.cut(c.wait);B.swing=0;tween(B,'swing',1,170);return Cuts.length(plan)*1000}
 async function miss(){say('Miss!');pop('foe','Miss!','#c9c4d8');SFX.miss();await wait(350);await tween(B,'hx',0,200)}
 async function strike(m,ms=820,anim='slash',element){const strong=Elements.beats(element,B.f.element);const q=await ring('foe',ms);tween(B,'hx',1,110);await wait(110);const cutTime=showCuts(anim,q);if(!q)return miss();const crit=q==2,d=Combat.damage(S.atk*Modes.power(B.form),B.f.def,m*ATTACK_POWER[q]*Elements.boost(element,B.f.element));B.hp=Math.max(0,B.hp-d);if(crit){S.perf++;B.perfect=true;SFX.perfect()}SFX.hit();B.ff=1;tween(B,'ff',0,260);if(!calm)shake=crit?9:4;burst('foe',crit?'#ffe14d':'#c8abf7',crit?26:12);pop('foe',d,crit?'#ffe14d':'#fff',crit);if(strong)burst('foe',ELEMENTS[element].color,18);if(crit||strong)say([crit&&'Perfect!',strong&&'Super strong! '+Elements.why(element,B.f.element)].filter(Boolean).join(' '));hud();await wait(Math.max(150,cutTime-120));await tween(B,'hx',0,200)}
 /* petals, snow or sparks that spin around someone */
@@ -1085,7 +1101,7 @@ function drawClones(front,hx,ex,y,s){CLONES.forEach(({home},i)=>{if(home[1]>0!=f
 /* sword cuts: a bright curved blade shape that sweeps across the monster */
 function drawCuts(x,y,s,dt){B.cuts=Cuts.update(B.cuts,dt);for(const cut of B.cuts){if(cut.time<cut.wait)continue;const p=Cuts.progress(cut),ease=v=>1-(1-clamp(v,0,1))**3,a=-1+2*ease((p-.35)/.65),b=-1+2*ease(p/.45),len=46*s*cut.size;
   const blade=(w,col)=>{X.fillStyle=col;X.beginPath();for(let i=0;i<=28;i++){const k=i<=14?i/14:(28-i)/14,u=a+(b-a)*k,side=i<=14?-1:.35;X.lineTo(u*len,-len*.3*(1-u*u)+side*w*Math.sin(k*Math.PI))}X.fill()};
-  X.save();X.translate(x,y);X.rotate(cut.angle);blade(12*s*cut.size**.5,'#1b143088');blade(9*s*cut.size**.5,cut.color);blade(4.5*s*cut.size**.5,'#fff');X.restore()}}
+  X.save();X.translate(x,y);if(cut.fire&&b>a){const cos=Math.cos(cut.angle),sin=Math.sin(cut.angle);blaze(X,cut.fire,Array.from({length:9},(_,i)=>{const u=a+(b-a)*(i+.5)/9,px=u*len,py=-len*.3*(1-u*u);return[px*cos-py*sin,px*sin+py*cos]}),26*s*cut.size**.5*Math.sin(p*Math.PI))}X.rotate(cut.angle);blade(12*s*cut.size**.5,'#1b143088');blade(9*s*cut.size**.5,cut.color);blade(4.5*s*cut.size**.5,'#fff');X.restore()}}
 function drawSwirl(x,y,s){const {v,col}=B.swirl;if(v>=1){B.swirl=null;return}X.save();X.globalAlpha=Math.min(1,v*5,(1-v)*3);for(let i=0;i<34;i++){const a=i*2.4+v*11,h=(i/34+v*.6)%1,r=(20+h*34)*s;X.save();X.translate(x+Math.cos(a)*r,y-h*105*s+Math.sin(a)*r*.28);X.rotate(a);E(X,i%3?col:'#fff',0,0,4.2*s*.8,2.2*s*.8);X.restore()}X.restore()}
 function snowScene(gy,s,boss){sky(gy,boss?'#22305c':'#4f78bd',boss?'#7f9fd2':'#cfe2f8',boss?['#6f8abb','#8aa3cf']:['#a9bfe0','#c3d4ec']);
   /* a row of tall mountains far away, mist, and smaller ones in front. Drawn at their real size, so the pixels all match */

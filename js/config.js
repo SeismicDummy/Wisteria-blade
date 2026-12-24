@@ -186,15 +186,15 @@ const PERFECT_CUT={color:'#ffd23f',size:1.6,angle:.15};
 // Shadow clones: where each one stands (home) and where it attacks from. x: 0 is you, 1 is the monster. y: up is below 0
 const CLONES=[{home:[-.19,-16],attack:[.74,10]},{home:[.2,-16],attack:[1.2,2]},{home:[.27,16],attack:[.96,-74]},{home:[.42,-2],attack:[.66,-34]}];
 // Modes you win from the bosses. attack: 2 means double. You can use one while you wear its charm. wins: beating this boss gives you the charm.
-// marks: the lines on your face (and on a mask). aura: glow, three flames from back to front, the light inside, and two kinds of sparks.
+// marks: the dark mark across your face: its shape, its color, and its color on a mask. aura: glow, three flames from back to front, the light inside, and two kinds of sparks.
 const MODE_REST=10;                              // after a mode ends, you wait this many turns before the next one
 const MODES=[
   {id:'oni',name:'Oni mode',charm:'heart',wins:'won',turns:5,attack:2,shout:'The Oni heart burns... ONI MODE!',you:'You are an oni!',mood:'Too angry!',end:'The dark aura fades. You are a ninja again.',
-    marks:{skin:'#16060c',mask:'#ff4a3c'},aura:{glow:'#ff1f2b',flames:['#d3121f','#0a0407','#8f0d18'],heart:'#ff3a35',sparks:['#ff4a3c','#0a0407']}},
+    marks:{shape:'flame',skin:'#1c0508',mask:'#ff4a3c'},aura:{glow:'#ff1f2b',flames:['#d3121f','#0a0407','#8f0d18'],heart:'#ff3a35',sparks:['#ff4a3c','#0a0407']}},
   {id:'frozen',name:'Frozen mode',charm:'crown',wins:'wonSnow',turns:5,attack:3,shout:'The Yeti crown turns ice cold... FROZEN MODE!',you:'You are frozen!',mood:'Too cold!',end:'The ice melts away. You are a ninja again.',
-    marks:{skin:'#2f86d6',mask:'#bfeaff'},aura:{glow:'#8fdcff',flames:['#6cc6f7','#f4fcff','#a9e2ff'],heart:'#ffffff',sparks:['#ffffff','#8fdcff']}},
+    marks:{shape:'frost',skin:'#0f2350',mask:'#bfeaff'},aura:{glow:'#8fdcff',flames:['#6cc6f7','#f4fcff','#a9e2ff'],heart:'#ffffff',sparks:['#ffffff','#8fdcff']}},
   {id:'inferno',name:'Inferno mode',charm:'sun',wins:'wonFire',turns:5,attack:5,shout:'The Infernal crown explodes with fire... INFERNO MODE!',you:'You are on fire!',mood:'Too hot!',end:'The fire goes out. You are a ninja again.',
-    marks:{skin:'#c22a08',mask:'#ffd93b'},aura:{glow:'#ff7a1f',flames:['#e32a14','#ff8a1c','#ffd93b'],heart:'#fff2a0',sparks:['#ffd93b','#ff5a1f']}}];
+    marks:{shape:'blaze',skin:'#4a0d06',mask:'#ffd93b'},aura:{glow:'#ff7a1f',flames:['#e32a14','#ff8a1c','#ffd93b'],heart:'#fff2a0',sparks:['#ffd93b','#ff5a1f']}}];
 const FIRST_HIT={sneak:1.5,caught:.4};           // how hard the free first hit is, for you and for angry monsters
 const HERO_SPEED=4.4;                            // map squares per second
 // How monsters act. notice: how close you get before they see you. surprise: seconds they stare first.
