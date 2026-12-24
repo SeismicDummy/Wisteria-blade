@@ -143,7 +143,7 @@ const CUTS={
 const PERFECT_CUT={color:'#ffd23f',size:1.6,angle:.15};
 // Shadow clones: where each one stands (home) and where it attacks from. x: 0 is you, 1 is the monster. y: up is below 0
 const CLONES=[{home:[-.19,-16],attack:[.74,10]},{home:[.2,-16],attack:[1.2,2]},{home:[.27,16],attack:[.96,-74]},{home:[.42,-2],attack:[.66,-34]}];
-// Modes you win from the bosses. attack: 2 means double. You unlock one by owning its charm or beating its boss.
+// Modes you win from the bosses. attack: 2 means double. You can use one while you wear its charm. wins: beating this boss gives you the charm.
 // marks: the lines on your face (and on a mask). aura: glow, three flames from back to front, the light inside, and two kinds of sparks.
 const MODES=[
   {id:'oni',name:'Oni mode',charm:'heart',wins:'won',turns:5,attack:2,shout:'The Oni heart burns... ONI MODE!',you:'You are an oni!',mood:'Too angry!',end:'The dark aura fades. You are a ninja again.',

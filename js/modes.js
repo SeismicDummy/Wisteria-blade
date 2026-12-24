@@ -1,10 +1,10 @@
-/* Rules for the modes you win from the bosses (MODES in config.js). A form lasts for one fight,
-   and you can transform once in it. */
+/* Rules for the modes you win from the bosses (MODES in config.js). The charm you wear decides your mode.
+   A form lasts for one fight, and you can transform once in it. */
 const Modes = (() => {
-  const unlocked = hero => MODES.filter(({ charm, wins }) => hero.charms.includes(charm) || !!hero[wins]);
+  const worn = hero => MODES.filter(({ charm }) => hero.charm === charm);
   const start = () => ({ mode: null, left: 0, used: false });
   const active = form => form.left > 0 ? form.mode : null;
-  const ready = (hero, form) => form.used ? [] : unlocked(hero);
+  const ready = (hero, form) => form.used ? [] : worn(hero);
   const transform = (form, mode) => Object.assign(form, { mode, left: mode.turns, used: true });
   const power = form => active(form)?.attack || 1;
 
@@ -22,8 +22,8 @@ const Modes = (() => {
   /* What the inventory says about a boss prize. */
   const note = charm => {
     const mode = MODES.find(m => m.charm === charm);
-    return mode ? ` Gives you ${mode.name}: attack x${mode.attack} for ${mode.turns} turns.` : '';
+    return mode ? ` Wear it to use ${mode.name}: attack x${mode.attack} for ${mode.turns} turns.` : '';
   };
 
-  return { unlocked, start, active, ready, transform, power, look, endTurn, note };
+  return { start, active, ready, transform, power, look, endTurn, note };
 })();

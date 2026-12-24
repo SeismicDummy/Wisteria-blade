@@ -794,16 +794,16 @@ async function dreamTrip(guide,trips){
   await talk([[guide,'Close your eyes. Think of that place... and sleep.']]);SFX.poof();enter(to.map,to.x,to.y);toast(`You wake up in ${MAP_NAMES[to.map]}.`)}
 /* what bosses say before and after the fight */
 const minutes=()=>{const m=Math.max(1,Math.round(S.time/60));return`${m} minute${m>1?'s':''}`};
-const newMode=({name,attack,turns},news)=>['A new power!',`${news} Now you can pick ${name} in battle: attack x${attack} for ${turns} turns, but you cannot guard. You can use one mode per battle.`];
+const newMode=({name,charm,attack,turns},news)=>['A new power!',`${news} Wear the ${CHARMS[charm].name} in your inventory to use ${name} once per battle: attack x${attack} for ${turns} turns, but you cannot guard.`];
 const BOSS_TALK={
   oni:{before:()=>[['Kurogane','WHO LIT MY LANTERNS? A tiny ninja? Ha! I have picked bigger things out of my teeth.']],
     after:()=>[['Kurogane','Impossible... beaten... by someone so... small...'],['Narrator','The oni melts into violet petals. Light pours back into the bamboo grove.'],
       ['Narrator',`You beat the oni at level ${S.lv} in ${minutes()}, with ${S.perf} perfect presses. Your village is waiting!`],
-      ['A new power!',`The Oni heart glows in your hand. Now you can pick Oni mode once per battle: attack x${MODES[0].attack} for ${MODES[0].turns} turns, but you cannot guard.`],
+      newMode(MODES[0],'The Oni heart glows in your hand.'),
       ['Narrator',`But a cold wind blows behind the oni's lair. At level ${SNOW_LEVEL}, the ice will melt and a path to the Snowy Mountains will open...`]]},
   yeti:{before:()=>[['Yeti','GRRRROOOAAAR! WHO WAKES YETI? YETI WAS HAVING NICE NAP!']],
     after:()=>[['Yeti','Ow... tiny ninja hits hard. Yeti go home now. Yeti sorry.'],['Narrator','The blizzard stops. For the first time in years, the sun shines on the Snowy Mountains.'],
-      ['Narrator',`You beat the yeti at level ${S.lv} in ${minutes()}, with ${S.perf} perfect presses.`],newMode(MODES[1],'The Yeti crown sparkles on your head.'),['Narrator',"But what is that smell? Smoke! Behind the yeti's cave, the hot rocks melt away, and a path to the volcanoes opens..."]]},
+      ['Narrator',`You beat the yeti at level ${S.lv} in ${minutes()}, with ${S.perf} perfect presses.`],newMode(MODES[1],'The Yeti crown sparkles in your hands.'),['Narrator',"But what is that smell? Smoke! Behind the yeti's cave, the hot rocks melt away, and a path to the volcanoes opens..."]]},
   infernos:{before:()=>[['Infernos','WHO DARES TO WALK ON MY LAVA? I EAT NINJAS LIKE YOU FOR BREAKFAST. EXTRA CRISPY!']],
     after:()=>[['Infernos','No... my fire... it is going... out...'],['Narrator','A golden flame flies out of the smoke and races back to Emberfall. The lava slowly cools down.'],
       ['Narrator',`You finished Wisteria Blade at level ${S.lv} in ${minutes()}, with ${S.perf} perfect presses. You are a legend!`],newMode(MODES[2],'The Infernal crown burns, but it does not hurt you.')]}};

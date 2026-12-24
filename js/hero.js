@@ -13,6 +13,7 @@ const Hero = (() => {
     ...create(), ...save,
     swords: save.swords || (save.sword ? [0, save.sword] : [0]),
     cloakOn: save.cloakOn ?? save.cloak ?? 0,
+    charms: [...new Set([...(save.charms || []), ...MODES.filter(({ wins }) => save[wins]).map(({ charm }) => charm)])],
   });
 
   const addStats = (hero, gear, sign) => {
