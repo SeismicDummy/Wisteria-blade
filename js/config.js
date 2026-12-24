@@ -172,10 +172,21 @@ const LOOKS={
   skin:{tab:'Face',name:'Skin color',choices:[
     {id:'peach',name:'Peach',color:'#f3c9a0'}, {id:'fair',name:'Fair',color:'#ffe3cc'}, {id:'honey',name:'Honey',color:'#e3ac78'},
     {id:'tan',name:'Tan',color:'#c98a5a'}, {id:'brown',name:'Brown',color:'#9a6240'}, {id:'deep',name:'Deep',color:'#6b4230'}]},
+  clothes:{tab:'Outfit',name:'Outfit',choices:[
+    {id:'suit',name:'Ninja suit'}, {id:'haori',name:'Haori'}, {id:'checks',name:'Checkered haori'}, {id:'flames',name:'Flame haori'},
+    {id:'waves',name:'Wave haori'}, {id:'split',name:'Two-color haori'}, {id:'kimono',name:'Kimono'}, {id:'gi',name:'Training gi'},
+    {id:'samurai',name:'Samurai armor'}, {id:'cape',name:'Hero cape'}, {id:'royal',name:'Royal robe'}, {id:'hoodie',name:'Hoodie'},
+    {id:'varsity',name:'Varsity jacket'}, {id:'puffer',name:'Winter coat'}, {id:'sweater',name:'Striped sweater'}, {id:'tshirt',name:'Star T-shirt'},
+    {id:'overalls',name:'Overalls'}, {id:'uniform',name:'School uniform'}]},
   outfit:{tab:'Outfit',name:'Outfit color',choices:[
     {id:'blue',name:'Blue',color:'#33407f'}, {id:'black',name:'Black',color:'#2d2a3a'}, {id:'red',name:'Red',color:'#b3322b'},
     {id:'green',name:'Green',color:'#2f7a4f'}, {id:'purple',name:'Purple',color:'#6a3fa0'}, {id:'orange',name:'Orange',color:'#d9702a'},
     {id:'teal',name:'Teal',color:'#2a7f8a'}, {id:'pink',name:'Pink',color:'#d9628f'}, {id:'white',name:'White',color:'#dcd8ea'}]},
+  trim:{tab:'Outfit',name:'Second color (patterns and sleeves)',choices:[
+    {id:'white',name:'White',color:'#f4f0fa'}, {id:'black',name:'Black',color:'#24212f'}, {id:'gold',name:'Gold',color:'#ffc94a'},
+    {id:'red',name:'Red',color:'#e8452f'}, {id:'orange',name:'Orange',color:'#ff8f3a'}, {id:'green',name:'Green',color:'#3fae6a'},
+    {id:'teal',name:'Teal',color:'#35c2b5'}, {id:'blue',name:'Blue',color:'#4a9fe8'}, {id:'purple',name:'Purple',color:'#a57fe8'},
+    {id:'pink',name:'Pink',color:'#ff8fc0'}]},
   band:{tab:'Outfit',name:'Headband and belt',choices:[
     {id:'purple',name:'Purple',color:'#b48cf2'}, {id:'red',name:'Red',color:'#e8452f'}, {id:'blue',name:'Blue',color:'#4a9fe8'},
     {id:'green',name:'Green',color:'#5fc07a'}, {id:'gold',name:'Gold',color:'#ffc94a'}, {id:'black',name:'Black',color:'#2b2536'},

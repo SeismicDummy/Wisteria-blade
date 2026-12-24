@@ -61,6 +61,38 @@ const HAIR={
   topknot:{top(c,o){P(c,o.hair,'M-3 -58 Q-14 -66 -9 -75 Q-3 -70 0 -78 Q4 -70 10 -74 Q13 -65 3 -58Z');RR(c,o.sash,-5,-62,10,5,2)}},
   afro:{top(c,o){for(let i=0;i<12;i++){const a=i*TAU/12;if(Math.sin(a)<.6)E(c,o.hair,Math.cos(a)*18,-49+Math.sin(a)*16,9)}E(c,o.hair,0,-51,21,18);E(c,'#ffffff1f',-7,-60,7,5)}},
   buzz:{front:(c,o)=>L(c,'#0003',1.500,'M-9 -51 L-7 -53 M-2 -54 L0 -56 M6 -53 L8 -55')}};
+/* outfits. inner is the color under a coat, arm the sleeve color, leg the trousers. behind is drawn first, body over the chest,
+   and sleeve over one arm: x grows away from the body, and y 0 is the feet. o.robe is the outfit color and o.trim the second color */
+const inside=(c,d,f)=>{c.save();let p=paths.get(d);if(!p)paths.set(d,p=new Path2D(d));c.clip(p);f();c.restore()};
+const COAT={left:'M-11 -32.500 L-3.500 -33 L-5 -4 L-18 -3 L-14 -26Z',right:'M11 -32.500 L3.500 -33 L5 -4 L18 -3 L14 -26Z',back:'M-11 -32.500 L11 -32.500 L14 -26 L18 -3 L-18 -3 L-14 -26Z',sleeve:'M-4 -30.500 L3 -30.500 L7.500 -14 L-4.500 -13Z'};
+/* a coat that hangs open. pattern(c, o, part) draws on it, and part is 'left', 'right' or 'sleeve' */
+const haori=pattern=>({inner:'#2b2a3e',
+  body(c,o,back){for(const part of back?['back']:['left','right']){P(c,o.robe,COAT[part]);inside(c,COAT[part],()=>{pattern(c,o,part);RR(c,'#0002',7,-34,14,34)})}if(!back)L(c,o.trim,2,'M-3.800 -32.500 L-5 -5 M3.800 -32.500 L5 -5')},
+  sleeve(c,o,side){P(c,o.robe,COAT.sleeve);inside(c,COAT.sleeve,()=>pattern(c,o,'sleeve',side))}});
+const hem=(c,o)=>{RR(c,o.trim,-20,-8,40,2.600);RR(c,o.trim,-6,-17,16,2.200)};
+const checks=(c,o)=>{for(let y=0;y<8;y++)for(let x=0;x<9;x++)if((x+y)%2)RR(c,o.trim,-22.500+x*5,-35+y*5,5,5)};
+const flames=(c,o,part)=>part=='sleeve'?P(c,o.trim,'M-6 -12 L-6 -18 L-3.500 -22 L-1.500 -18 L1.500 -24 L3.500 -18.500 L6 -21 L9 -12Z'):P(c,o.trim,'M-20 0 L-20 -10 L-16 -17 L-13 -10 L-9 -20 L-6 -10 L-3 -15 L0 -9 L3 -15 L6 -10 L9 -20 L13 -10 L16 -17 L20 -10 L20 0Z');
+const waves=(c,o)=>{c.strokeStyle=o.trim;c.lineWidth=1.500;for(let y=0;y<5;y++)for(let x=0;x<6;x++){c.beginPath();c.arc(-20+x*8+(y%2)*4,-3-y*6.500,3.700,Math.PI,TAU);c.stroke()}};
+const split=(c,o,part,side)=>{if(part=='right'||part=='back'||side>0)RR(c,o.trim,part=='back'?0:-20,-36,40,36)};
+const slim=(c,col)=>RR(c,col,-3.500,-30,7,15,4),wide=(c,o)=>{P(c,o.robe,COAT.sleeve);L(c,o.trim,2,'M-4 -14 L7 -15')},collar=(c,col,w=2.600)=>L(c,col,w,'M-6 -32.500 L1 -23 M6 -32.500 L-1 -23');
+const star=(c,col,x,y,r)=>{c.fillStyle=col;c.beginPath();for(let i=0;i<10;i++){const a=i*TAU/10-TAU/4,q=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.fill()};
+const fluff=(c,y,w,r)=>{for(let x=-w;x<=w;x+=r*1.300)E(c,'#f7f2ff',x,y,r,r*.9)};
+const OUTFITS={
+  suit:{},haori:haori(hem),checks:haori(checks),flames:haori(flames),waves:haori(waves),split:haori(split),
+  kimono:{body(c,o,back){P(c,o.robe,'M-12 -32 L12 -32 L15.500 -2 L-15.500 -2Z');P(c,'#0002','M4 -32 L12 -32 L15.500 -2 L5 -2Z');if(!back){collar(c,o.trim);L(c,'#0003',1.500,'M0 -14 L4 -2')}for(const[x,y]of[[-10,-7],[-4,-4.500],[9,-8],[10,-4]])E(c,o.trim,x,y,1.900);RR(c,o.sash,-13.500,-23,27,8.500,1.500);RR(c,'#0003',-13.500,-19.500,27,1.500);if(back)RR(c,o.sash,-7,-27,14,14,3)},sleeve:wide},
+  gi:{arm:o=>o.skin||'#f3c9a0',body(c,o,back){if(!back){P(c,o.skin||'#f3c9a0','M-4 -33 L4 -33 L0 -24Z');collar(c,o.trim,3)}L(c,o.sash,3,'M-3 -16 L-5 -8 M2 -16 L4 -7')},sleeve(c,o){P(c,o.robe,'M-4 -31 L4 -30 L4.500 -24.500 L2.500 -26 L.500 -23.500 L-1.500 -26 L-4 -24Z')}},
+  samurai:{inner:'#2b2a3e',arm:()=>'#2b2a3e',body(c,o,back){RR(c,o.robe,-12,-32,24,14,2);for(const y of[-28.500,-24.500,-20.500])RR(c,o.trim,-12,y,24,1.500);for(const x of[-13.500,-4.500,4.500]){RR(c,o.robe,x,-15,8.500,10,1.500);RR(c,o.trim,x,-9,8.500,1.500)}if(!back)E(c,'#ffd34d',0,-29,2.600)},sleeve(c,o){RR(c,o.robe,-5.500,-33,12,13,2);RR(c,o.trim,-5.500,-29,12,1.500);RR(c,o.trim,-5.500,-24.500,12,1.500)}},
+  cape:{inner:'#33304a',arm:()=>'#33304a',behind(c,o,w){P(c,o.robe,`M-11 -33 L11 -33 Q17 -18 ${20+w*.6|0} -3 L${10+w*.6|0} -5 L${w*.6|0} -2 L${-10+w*.6|0} -5 L${-20+w*.6|0} -3 Q-17 -18 -11 -33Z`)},
+    body(c,o,back){if(back){P(c,o.robe,'M-13 -33 L13 -33 Q19 -18 21 -2 L10 -5 L0 -1 L-10 -5 L-21 -2 Q-19 -18 -13 -33Z');L(c,'#0003',2,'M-6 -28 L-9 -7 M6 -28 L9 -7');star(c,o.trim,0,-18,6)}else star(c,o.trim,0,-26,3.800)},sleeve(c,o){P(c,o.robe,'M-5 -33 L3 -32 L5 -22 L1 -25 L-3 -23Z')}},
+  royal:{body(c,o,back){P(c,o.robe,'M-12 -32 L12 -32 L17 -2 L-17 -2Z');P(c,'#0002','M4 -32 L12 -32 L17 -2 L6 -2Z');if(!back){RR(c,'#f7f2ff',-3,-32,6,30);for(const y of[-25,-17,-9])E(c,'#24212f',y%2?-.800:.800,y,1.100)}L(c,o.trim,2.400,'M-15.500 -7 L15.500 -7');fluff(c,-2.500,15,2.700);fluff(c,-31.500,10,3)},sleeve(c,o){P(c,o.robe,COAT.sleeve);for(const x of[-3,.500,4,6.500])E(c,'#f7f2ff',x,-14.500,2.300)}},
+  hoodie:{plain:1,leg:()=>'#3a4460',body(c,o,back){RR(c,o.robe,-13,-32,26,24,5);RR(c,'#0002',5,-31,8,22,4);RR(c,o.trim,-12.500,-10,25,2.600,1);if(back){P(c,o.robe,'M-11 -32 Q-12 -18 0 -17 Q12 -18 11 -32Z');L(c,'#0004',1.800,'M-10.500 -28 Q-9 -18 0 -17 Q9 -18 10.500 -28')}else{E(c,o.robe,0,-31,14.500,5.500);E(c,'#0004',0,-31.500,10,3.500);P(c,'#0003','M-7 -18.500 L7 -18.500 L10 -11 L-10 -11Z');L(c,o.trim,1.800,'M-3.500 -28 L-4 -21.500 M3.500 -28 L4 -21.500')}},sleeve(c,o){slim(c,o.robe);RR(c,o.trim,-3.500,-18,7,2.400)}},
+  varsity:{plain:1,leg:()=>'#3a4460',arm:o=>o.trim,body(c,o,back){RR(c,o.robe,-12.500,-32,25,23,4);RR(c,o.trim,-12.500,-11.500,25,3);RR(c,o.robe,-12.500,-10.500,25,1);if(back)star(c,o.trim,0,-22,6.500);else{RR(c,'#f7f2ff',-2.500,-32,5,20.500);L(c,'#0003',1,'M-2.800 -31 L-2.800 -12 M2.800 -31 L2.800 -12');L(c,o.trim,1.800,'M-10 -26 L-9 -21 L-7.500 -24 L-6 -21 L-5 -26')}},sleeve(c,o){slim(c,o.trim);RR(c,o.robe,-3.500,-18,7,2.600)}},
+  puffer:{plain:1,body(c,o,back){RR(c,o.robe,-14,-32,28,25,6);for(const y of[-25,-19,-13]){RR(c,'#0003',-14,y,28,1.500);RR(c,'#ffffff26',-13,y+1.600,26,1.500)}if(!back)L(c,o.trim,2,'M0 -29 L0 -8');fluff(c,-31,11,3.600)},sleeve(c,o){RR(c,o.robe,-4.500,-31,10,17,5);RR(c,'#0003',-4.500,-25,10,1.500);RR(c,'#0003',-4.500,-20,10,1.500);for(const x of[-2.500,.800,4])E(c,'#f7f2ff',x,-14.500,2.200)}},
+  sweater:{plain:1,leg:()=>'#4a3b34',body(c,o){RR(c,o.robe,-12.500,-32,25,23.500,4);for(const y of[-28,-22,-16])RR(c,o.trim,-12.500,y,25,3);RR(c,o.robe,-8,-34,16,4,2)},sleeve(c,o){slim(c,o.robe);RR(c,o.trim,-3.500,-27,7,2.800);RR(c,o.trim,-3.500,-21.500,7,2.800)}},
+  tshirt:{plain:1,leg:()=>'#3a4460',arm:o=>o.skin||'#f3c9a0',body(c,o,back){RR(c,o.robe,-12,-32,24,23,3);RR(c,'#0002',5,-32,7,23,3);if(!back)star(c,o.trim,0,-20,6.500);L(c,o.trim,1.600,'M-5 -31.500 Q0 -28.500 5 -31.500')},sleeve(c,o){RR(c,o.robe,-4.500,-31,8.500,8,2);RR(c,o.trim,-4.500,-24.500,8.500,1.500)}},
+  overalls:{plain:1,arm:o=>o.trim,leg:o=>o.robe,body(c,o,back){RR(c,o.trim,-12,-32,24,14,3);RR(c,o.robe,-12.500,-18,25,11,2);RR(c,o.robe,-7.500,-25,15,9,1.500);L(c,o.robe,3,'M-6 -24 L-9 -32 M6 -24 L9 -32');if(!back){E(c,'#ffd34d',-6,-24,1.500);E(c,'#ffd34d',6,-24,1.500);RR(c,'#0003',-3.500,-20.500,7,4.500,1)}},sleeve(c,o){slim(c,o.trim)}},
+  uniform:{plain:1,leg:o=>o.robe,body(c,o,back){RR(c,o.robe,-12,-32,24,24,3);RR(c,'#0002',5,-32,7,24,3);RR(c,o.robe,-7,-35,14,5,1);RR(c,o.trim,-7,-31,14,1.500);if(!back){L(c,'#0004',1.200,'M0 -29 L0 -9');for(const y of[-26.500,-21,-15.500])E(c,'#ffd34d',2.200,y,1.500);RR(c,o.trim,-9.500,-24,5,1.800)}},sleeve(c,o){slim(c,o.robe);RR(c,o.trim,-3.500,-18.500,7,1.600)}}};
+const armColor=o=>OUTFITS[o.clothes]?.arm?.(o)||o.robe;
 /* face expressions. eyes is how the eyes look (left and right), the rest is lines around x=0 */
 const FACES={
   calm:{},smile:{mouth:c=>L(c,'#5a2430',1.800,'M-3.800 -33 Q0 -30 3.800 -33')},
@@ -107,12 +139,13 @@ function person(c,o,dir=0,step=0){if(detail&&c===X)return block(k=>person(k,o,di
   const s=Math.sin(step*11)*(step?5:0),fx=dir==2?-5:dir==3?5:0,back=dir==1,w=Math.sin(now*4)*3;
   E(c,'#0004',0,0,17,6);
   if(o.band&&!back){L(c,o.band,5,`M${-fx*2} -44`);c.strokeStyle=o.band;c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-fx*2,-46);c.quadraticCurveTo(-18-fx,-46+w,-26-fx*1.5,-36+w);c.stroke()}
-  RR(c,o.leg||'#1c1836',-9,-13+Math.max(0,s)*-.6,7,13,3);RR(c,o.leg||'#1c1836',2,-13+Math.max(0,-s)*-.6,7,13,3);
+  const fit=OUTFITS[o.clothes]||{},leg=fit.leg?.(o)||o.leg||'#1c1836';if(!back)fit.behind?.(c,o,w);
+  RR(c,leg,-9,-13+Math.max(0,s)*-.6,7,13,3);RR(c,leg,2,-13+Math.max(0,-s)*-.6,7,13,3);
   const style=!o.hood&&HAIR[o.style],side=dir==3?-1:1,hang=()=>{if(style?.hang){c.save();c.scale(side,1);style.hang(c,o,w);c.restore()}};if(!back)hang();
   if(o.blade&&!back&&o.swing==null){if(o.edge)L(c,o.edge+'66',10,'M-16 -12 L16 -44');L(c,o.edge||'#d9d4e8',4,'M-16 -12 L16 -44')}
-  P(c,o.robe,'M-11 -31 Q0 -36 11 -31 L14 -9 Q0 -5 -14 -9Z');P(c,'#0003','M3 -34 Q8 -33 11 -31 L14 -9 Q8 -6 3 -6Z');
-  RR(c,o.sash||'#e8452f',-13,-20,26,5,2);
-  if(!o.lifting){RR(c,o.robe,-17,-30+s*.5,7,15,4);RR(c,o.robe,10,-30-s*.5,7,15,4);E(c,o.skin||'#f3c9a0',-13.5,-14+s*.5,3.4);E(c,o.skin||'#f3c9a0',13.5,-14-s*.5,3.4);}
+  P(c,fit.inner||o.robe,'M-11 -31 Q0 -36 11 -31 L14 -9 Q0 -5 -14 -9Z');P(c,'#0003','M3 -34 Q8 -33 11 -31 L14 -9 Q8 -6 3 -6Z');
+  if(!fit.plain)RR(c,o.sash||'#e8452f',-13,-20,26,5,2);fit.body?.(c,o,back);
+  if(!o.lifting){RR(c,armColor(o),-17,-30+s*.5,7,15,4);RR(c,armColor(o),10,-30-s*.5,7,15,4);if(fit.sleeve)for(const k of[-1,1]){c.save();c.translate(k*13.5,-k*s*.5);c.scale(k,1);fit.sleeve(c,o,k);c.restore()}E(c,o.skin||'#f3c9a0',-13.5,-14+s*.5,3.4);E(c,o.skin||'#f3c9a0',13.5,-14-s*.5,3.4);}
   style?.top?.(c,o);
   E(c,o.hood||o.hair,0,-43,16,15);if(back)hang();
   if(!back){
@@ -874,7 +907,7 @@ const TRAIN_ART={
   maxmp:{hero:.5,foe:.5,draw(p,s){const[x,y]=p.hero,up=(8+B.reps*4+(calm?0:Math.sin(now*2)*3))*s;X.save();X.translate(x,y);X.scale(s,s);cushion(X);X.restore();glow(X,x,y-34*s-up,(55+B.reps*9)*s,'#5fb0ff88');orbs(x,y-up,s,false);trainee(x,y-up,s,0);orbs(x,y-up,s,true)}},
   maxhp:{hero:.45,foe:.45,draw(p,s){const[x,y]=p.hero,l=Math.min(1,Dojo.sink(B.lift,now-B.liftAt));B.shown+=(l-B.shown)*.3;const k=B.shown,bx=x+(1-k)*62*s,by=y-(k*66+Math.sin(k*Math.PI)*12)*s,shiver=k>.1&&!calm?Math.sin(now*40)*s*.8:0;const holding=k>.05;trainee(x,y,s,k>.7?0:3,holding);
     X.save();X.translate(bx+shiver,by);X.scale(s*1.1,s*1.1);boulder(X);X.restore();
-    if(holding)for(const side of[-1,1]){const ax=x+side*12*s,ay=y-31*s,hx=bx+shiver+side*(k>.6?22:14)*s,hy=by-(k>.6?3:9)*s;X.lineCap='round';X.strokeStyle=HERO.robe;X.lineWidth=8*s;X.beginPath();X.moveTo(ax,ay);X.lineTo(ax+(hx-ax)*.8,ay+(hy-ay)*.8);X.stroke();E(X,HERO.skin,hx,hy,4.2*s)}}}};
+    if(holding)for(const side of[-1,1]){const ax=x+side*12*s,ay=y-31*s,hx=bx+shiver+side*(k>.6?22:14)*s,hy=by-(k>.6?3:9)*s;X.lineCap='round';X.strokeStyle=armColor(HERO);X.lineWidth=8*s;X.beginPath();X.moveTo(ax,ay);X.lineTo(ax+(hx-ax)*.8,ay+(hy-ay)*.8);X.stroke();E(X,HERO.skin,hx,hy,4.2*s)}}}};
 const trainee=(x,y,s,d=3,lifting)=>{X.save();if(B.hf>.3)X.filter='brightness(1.8)';paint(X,{art:'hero',lifting,swing:B.hx?B.swing??0:null},x,y,s*1.15,d,B.hx?now:0);X.restore()};
 function trainScreen(dt){const panel=$('fight').offsetHeight+16,gy=(H-panel)*.86,s=clamp(Math.min(W/250,gy/170),1,3.2),M=MAPS[S.map],art=TRAIN_ART[B.drill],pos={hero:[W*art.hero,gy+22],foe:[W*art.foe,gy+22]};B.dt=dt;
   X.save();if(shake>.3&&opt('shake'))X.translate((R()-.5)*shake*2,(R()-.5)*shake*2);dojoWall(gy,s,WOOD[M.theme]);
@@ -921,7 +954,7 @@ function frame(t){requestAnimationFrame(frame);const dt=paused?0:Math.min(.05,(t
 
 /* ---------- my ninja: the look screen on the main menu ---------- */
 let preview=null;
-const headshot=l=>{const e=document.createElement('canvas');const k=detail?1:2;e.width=e.height=56*k;const c=e.getContext('2d');c.scale(k,k);c.translate(28,65);c.scale(.8,.8);person(c,Look.toPerson(l));if(detail)sculpted(c);return e};
+const headshot=(l,body)=>{const e=document.createElement('canvas');const k=detail?1:2;e.width=e.height=56*k;const c=e.getContext('2d');c.scale(k,k);if(body){c.translate(28,51);c.scale(1.2,1.2)}else{c.translate(28,65);c.scale(.8,.8)}person(c,Look.toPerson(l));if(detail)sculpted(c);return e};
 function lookScreen(){
   const el=$('look'),c=$('mirror').getContext('2d'),tabs=[...new Set(Object.values(LOOKS).map(p=>p.tab))];let tab=tabs[0];
   const button=(par,key,name,on,f)=>{const b=document.createElement('button');b.dataset.k=key;b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',on);b.onclick=()=>{wake();SFX.ok();f()};par.append(b);return b};
@@ -930,7 +963,7 @@ function lookScreen(){
     for(const[part,{name,choices}]of Object.entries(LOOKS)){if(LOOKS[part].tab!=tab)continue;
       const title=document.createElement('p'),row=document.createElement('div');title.textContent=`${name}: ${choices.find(o=>o.id==look[part]).name}`;$('choices').append(title,row);
       for(const o of choices){const b=button(row,part+'-'+o.id,o.name,look[part]==o.id,()=>{setLook(Look.pick(look,part,o.id));draw(part+'-'+o.id)});
-        if(o.color)b.style.background=o.color;else if(o.color=='')b.textContent='None';else{b.className='head';b.append(headshot({...look,[part]:o.id}))}}}
+        if(o.color)b.style.background=o.color;else if(o.color=='')b.textContent='None';else{b.className='head';b.append(headshot({...look,[part]:o.id},part=='clothes'))}}}
     el.querySelector(`[data-k="${focus}"]`)?.focus({preventScroll:true})};
   const mk=detail?.75:2;c.canvas.width=170*mk;c.canvas.height=210*mk;
   preview=()=>{const t=calm?0:now/1.5|0;c.setTransform(mk,0,0,mk,0,0);c.clearRect(0,0,170,210);c.translate(85,190);c.scale(2.1,2.1);person(c,HERO,[0,3,1,2][t%4],calm?0:now%60*.7);if(detail)sculpted(c)};
