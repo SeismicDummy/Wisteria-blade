@@ -27,9 +27,20 @@ const Dojo = (() => {
     return true;
   };
 
+  /* Repeats of the set you are in the middle of. */
+  const reps = (hero, village, stat) => hero.practice[village]?.[stat] || 0;
+
+  /* Call after every good repeat. Returns true if it finished the set. */
+  const repeat = (hero, village, stat) => {
+    const count = reps(hero, village, stat) + 1, done = count >= DOJO.reps;
+    hero.practice[village] = { ...hero.practice[village], [stat]: done ? 0 : count };
+    if (done) train(hero, village, stat);
+    return done;
+  };
+
   /* Where the boulder is: 0 is on the ground, 1 is over your head. */
   const sink = (height, seconds) => Math.max(0, height - seconds * LIFT.sink);
   const lift = (height, seconds) => sink(height, seconds) + LIFT.press;
 
-  return { sets, full, percent, percentIn, refresh, train, sink, lift };
+  return { sets, full, percent, percentIn, refresh, train, reps, repeat, sink, lift };
 })();

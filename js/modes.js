@@ -1,7 +1,7 @@
-/* Rules for the modes you win from the bosses (MODES in config.js). The charm you wear decides your mode.
+/* Rules for the modes you win from the bosses (MODES in config.js). The charms you wear decide your mode.
    A form lasts for one fight, and you can transform once in it. */
 const Modes = (() => {
-  const worn = hero => MODES.filter(({ charm }) => hero.charm === charm);
+  const worn = hero => MODES.filter(({ charm }) => Hero.wornCharms(hero).includes(charm));
   const start = () => ({ mode: null, left: 0, used: false });
   const active = form => form.left > 0 ? form.mode : null;
   const ready = (hero, form) => form.used ? [] : worn(hero);

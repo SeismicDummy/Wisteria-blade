@@ -7,10 +7,12 @@ const World = (() => {
   const afterRest = dead => dead.filter(id => FOES[foeAt(id)]?.boss);
   const snowOpen = hero => !!hero.won && hero.lv >= SNOW_LEVEL;
   const fireOpen = hero => !!hero.wonSnow;
-  const nextBoss = hero => !hero.won ? 'oni' : !hero.wonSnow ? 'yeti' : !hero.wonFire ? 'infernos' : null;
+  const deepOpen = hero => !!hero.wonFire;
+  const falls = ({ map, x }) => map === 'trail' && x > FALL_AT; // the ground breaks under you
+  const nextBoss = hero => !hero.won ? 'oni' : !hero.wonSnow ? 'yeti' : !hero.wonFire ? 'infernos' : !hero.wonDeep ? 'below' : null;
   /* Places a dream guide can send you to: only ones you know, and not the one you are in. */
   const trips = hero => DREAM_SPOTS.filter(({ map, known }) => map !== hero.map && (!known || hero[known]) && hero.quest);
-  const WAKE_UP = { snow: { map: 'snow', x: 6, y: 15 }, volcano: { map: 'emberfall', x: 9.6, y: 9.8 } };
+  const WAKE_UP = { snow: { map: 'snow', x: 6, y: 15 }, volcano: { map: 'emberfall', x: 9.6, y: 9.8 }, trail: { map: 'emberfall', x: 9.6, y: 9.8 }, deep: { map: 'hollow', x: 9.6, y: 9.8 } };
   const wakeUp = map => WAKE_UP[map] || { map: 'town', x: 17.5, y: 9.9 };
 
   /* Paths at the edges of the maps: where you end up when you walk off the left, right or bottom. */
@@ -19,7 +21,14 @@ const World = (() => {
     village: { left: { map: 'dungeon', x: 37, y: 13 }, right: { map: 'snow', x: 1.6, y: 15 }, end: 29.4 },
     snow: { left: { map: 'village', x: 28.2, y: 10 }, right: { map: 'emberfall', x: 1.6, y: 10 }, end: 44.4 },
     emberfall: { left: { map: 'snow', x: 42.8, y: 15 }, right: { map: 'volcano', x: 1.6, y: 15 }, end: 29.4 },
-    volcano: { left: { map: 'emberfall', x: 28.2, y: 10 } },
+    volcano: { left: { map: 'emberfall', x: 28.2, y: 10 }, right: { map: 'trail', x: 1.6, y: 7 }, end: 47.4 },
+    trail: { left: { map: 'volcano', x: 46, y: 15 } },
+    hollow: { right: { map: 'deep', x: 1.6, y: 20 }, end: 29.4 },
+    deep: { left: { map: 'hollow', x: 28.2, y: 10 } },
+    cavedojo: { bottom: { map: 'hollow', x: 6, y: 15.5 } },
+    caveinn: { bottom: { map: 'hollow', x: 7, y: 8.6 } },
+    caveshop: { bottom: { map: 'hollow', x: 23, y: 8.6 } },
+    cavehome: { bottom: { map: 'hollow', x: 24, y: 15.5 } },
     firedojo: { bottom: { map: 'emberfall', x: 6, y: 15.5 } },
     dojo: { bottom: { map: 'town', x: 6, y: 15.5 } },
     icedojo: { bottom: { map: 'village', x: 6, y: 15.5 } },
@@ -31,9 +40,17 @@ const World = (() => {
     return right && x > end ? right : null;
   };
 
+  const underground = ({ map, lv, seenDeep }) => {
+    const { best, n } = FOES.below;
+    if (map === 'trail') return 'Follow the quiet path. What could go wrong?';
+    if (map === 'deep') return lv < best ? `Train in the dark. ${n} is best at level ${best}.` : `You are ready. Face ${n} in the far east!`;
+    if (map === 'hollow' || /^cave/.test(map)) return 'Go east from Glowmoss Village into the Underground.';
+    return seenDeep ? 'The Underground is waiting. A dream guide can send you there.' : 'A quiet path is open behind Infernos, in the far east of the volcanoes.';
+  };
   const goal = hero => {
     if (/dojo/.test(hero.map)) return 'Train with the master. Every set makes you stronger!';
-    if (hero.wonFire) return 'The grove, the mountains and the volcanoes are safe. Explore as long as you like!';
+    if (hero.wonDeep) return 'Every world is safe, even the one below. Explore as long as you like!';
+    if (hero.wonFire) return underground(hero);
     const { best } = FOES.infernos;
     if (hero.wonSnow && hero.map === 'emberfall') return `Take the east gate to the volcanoes. Infernos is best at level ${best}.`;
     if (hero.wonSnow && hero.map === 'volcano') return hero.lv < best ? `Train in the volcanoes. Infernos is best at level ${best}.` : 'You are ready. Face Infernos in the far east!';
@@ -52,5 +69,5 @@ const World = (() => {
   const hides = ({ x, y, fromY = 0, deep = 3.2 }, hero) =>
     hero.y < y - fromY && hero.y > y - deep && Math.abs(hero.x - x) < 2.4;
 
-  return { trips, spawnId, afterRest, snowOpen, fireOpen, nextBoss, wakeUp, goal, leave, hides };
+  return { trips, spawnId, afterRest, snowOpen, fireOpen, deepOpen, falls, nextBoss, wakeUp, goal, leave, hides };
 })();

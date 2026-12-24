@@ -4,7 +4,7 @@ const PER_LEVEL={hp:8,mp:2,atk:2,def:1};        // gained on every level up
 const TRAINING=[                                 // three of these show up on each level up
   {n:'Sharp edge',d:'+3 attack',k:'atk',v:3},{n:'Tough body',d:'+14 health',k:'hp',v:14},
   {n:'Stone skin',d:'+3 defense',k:'def',v:3},{n:'Calm mind',d:'+6 chi',k:'mp',v:6}];
-const BIG_TRAINING={above:15,times:2};           // the cards give twice as much above level 15
+const BIG_TRAINING=[{above:50,times:8},{above:30,times:4},{above:15,times:2}]; // the cards give more above these levels, highest first
 const JUTSU=[
   {n:'Petal Blade',lv:1,mp:4,m:1.8,hits:1,d:'One strong cut',anim:'petal',element:'flower'},
   {n:'Healing Breeze',lv:3,mp:6,heal:.45,d:'Get health back'},
@@ -22,7 +22,9 @@ const NICKNAMES={first:['Brave','Sleepy','Sneaky','Speedy','Lucky','Fluffy','Mig
   second:['Fox','Panda','Tiger','Otter','Owl','Dragon','Rabbit','Turtle','Falcon','Kitten','Badger','Crane','Wolf','Gecko','Penguin','Koala']};
 const GREETINGS=[{id:'hi',text:'Hi!'},{id:'help',text:'Help me fight!'},{id:'follow',text:'Follow me!'},{id:'wait',text:'Wait for me!'},{id:'nice',text:'Nice one!'},{id:'bye',text:'Bye bye!'}];
 const HELP={power:.5,reach:5,most:3};            // friends in battle. power: .5 is half your attack. reach: how close they must stand, in map squares
-const MAP_NAMES={town:'the wisteria village',dungeon:'the bamboo grove',village:'Snowbell Village',snow:'the Snowy Mountains',emberfall:'Emberfall Village',volcano:'the volcanoes',dojo:'a dojo',icedojo:'a dojo',firedojo:'a dojo'};
+const MAP_NAMES={town:'the wisteria village',dungeon:'the bamboo grove',village:'Snowbell Village',snow:'the Snowy Mountains',emberfall:'Emberfall Village',volcano:'the volcanoes',dojo:'a dojo',icedojo:'a dojo',firedojo:'a dojo',
+  trail:'the quiet path',hollow:'Glowmoss Village',deep:'the Underground',cavedojo:'a dojo',caveinn:'the Moss Inn',caveshop:'the cave shop',cavehome:'a cave house'};
+const FALL_AT=13;                                // how far right the ground breaks on the quiet path
 // Where the dream guides can send you, once you have been there. known: what the hero needs. x and y: where you wake up.
 const DREAM_SPOTS=[
   {map:'town',name:'Wisteria village',note:'Home, sweet home',x:12.5,y:9.6},
@@ -30,12 +32,15 @@ const DREAM_SPOTS=[
   {map:'village',name:'Snowbell Village',note:'Brrr!',known:'seenSnow',x:12.5,y:10},
   {map:'snow',name:'Snowy Mountains',note:"By Aiko's camp",known:'seenSnow',x:6,y:15},
   {map:'emberfall',name:'Emberfall Village',note:'Warm and cozy',known:'seenFire',x:12.5,y:10},
-  {map:'volcano',name:'Volcanoes',note:'Watch out for lava',known:'seenFire',x:1.6,y:15}];
+  {map:'volcano',name:'Volcanoes',note:'Watch out for lava',known:'seenFire',x:1.6,y:15},
+  {map:'hollow',name:'Glowmoss Village',note:'Soft moss, no sun',known:'seenDeep',x:12.5,y:10},
+  {map:'deep',name:'The Underground',note:'Bring your courage',known:'seenDeep',x:1.6,y:20}];
 // Special moves of the bosses. power: how hard each hit is (1 is a normal attack). speed: ms you have to react, bigger is easier.
 const BOSS_MOVES={
   spin:{name:'Spinning Club',hint:'Block all three!',power:.5,speed:[950,790,640]},
   freeze:{name:'Deep Freeze',hint:'Block, or you turn to ice!',power:.9,speed:850},
-  rain:{name:'Lava Rain',hint:'Get ready to dodge!',power:.3,speed:1150,waves:5}};
+  rain:{name:'Lava Rain',hint:'Get ready to dodge!',power:.3,speed:1150,waves:5},
+  dark:{name:'Lights Out',hint:'Count the beats: 1, 2, 3, BLOCK!',power:.5,speed:[1800,1600,1400]}};
 // Side quests. kind: beat monsters, bring loot, or find something lost on a map. level: when the villager asks you.
 const QUESTS=[
   {id:'kite',who:'kid',name:'Kenji',home:'town',title:'The lost kite',level:1,kind:'find',map:'dungeon',x:16.4,y:20.8,prize:{gold:40,rice:2},task:'Find the red kite in the bamboo grove',
@@ -55,7 +60,13 @@ const QUESTS=[
   {id:'soup',who:'kaji',name:'Kaji the cook',home:'emberfall',title:'Lava claw soup',level:27,kind:'bring',target:'crab',count:3,prize:{gold:800,rice:3,tea:3},task:'Bring 3 lava claws to Kaji',
     ask:'I want to cook the hottest soup in the world! I need 3 lava claws from the Lava Crabs.',wait:'The soup is waiting for lava claws. So is my tummy.',thanks:'Mmm! It burned a hole in my spoon. PERFECT soup!'},
   {id:'gate',who:'rin',name:'Rin the guard',home:'emberfall',title:'Guard the gate',level:35,kind:'beat',target:'samurai',count:3,prize:{gold:1200,charm:'egg'},task:'Beat 3 Obsidian Samurai',
-    ask:'The Obsidian Samurai are planning to attack our gate. Beat 3 of them before they come! If they are gone, rest at the inn and they come back.',wait:'I can hear their armor clanking at night. Hurry!',thanks:'They ran away! You saved the village. We found this egg in the ashes. It is still warm!'}];
+    ask:'The Obsidian Samurai are planning to attack our gate. Beat 3 of them before they come! If they are gone, rest at the inn and they come back.',wait:'I can hear their armor clanking at night. Hurry!',thanks:'They ran away! You saved the village. We found this egg in the ashes. It is still warm!'},
+  {id:'marble',who:'pip',name:'Pip',home:'hollow',title:'The sky marble',level:50,kind:'find',map:'deep',x:15.5,y:33.6,prize:{gold:2000,rice:4},task:'Find the blue marble in the Underground',
+    ask:'I lost my blue marble! Grandma says it is the same color as the sky. I have never seen the sky. It rolled away to the south-west!',wait:'My marble is in the south-west, near the lake. It is very round.',found:'A blue marble with a tiny white cloud inside. So this is what Pip thinks the sky looks like.',thanks:'My sky! Is the real one this small too?'},
+  {id:'stew',who:'nagi',name:'Nagi the fisher',home:'hollow',title:'Moon jelly dessert',level:55,kind:'bring',target:'slime',count:2,prize:{gold:2500,rice:3,tea:4},task:'Bring 2 moon jellies to Nagi',
+    ask:'I want to make a dessert that glows. Moon Slimes have the best jelly! Could you bring me 2?',wait:'No jelly yet? It should wobble and glow.',thanks:'It wobbles! It glows! It is looking at me! Perfect.'},
+  {id:'ghosts',who:'oboro',name:'Oboro the guard',home:'hollow',title:'Lost lights',level:75,kind:'beat',target:'wisp',count:2,prize:{gold:4000,charm:'firefly'},task:'Calm 2 Lost Lights',
+    ask:'The Lost Lights wander in the dark because they forgot the way home. Beat 2 of them, and they will remember. If they are gone, rest at the inn and they come back.',wait:'I can still see them floating around, all sad.',thanks:'Did you see? They flew straight up, all the way home. One of them left this for you.'}];
 // Elements. An attack does ELEMENT_BOOST times the damage to every element in its beats list
 const ELEMENT_BOOST=2;
 const ELEMENTS={
@@ -85,15 +96,33 @@ const FOES={ // best: the level we tell players to fight a boss at. xp: what you
   sala:{n:'Flame Salamander',element:'fire',hp:9500,atk:700,def:36,gold:190,xp:3500,art:'sala',charge:4,say:'breathes fire'},
   samurai:{n:'Obsidian Samurai',element:'fire',hp:11800,atk:810,def:42,gold:220,xp:4200,art:'samurai',charge:3,say:'swings a black glass sword'},
   magma:{n:'Magma Golem',element:'fire',hp:15200,atk:940,def:46,gold:250,xp:5000,art:'magma',charge:3,say:'smashes the ground'},
-  infernos:{n:'Infernos',move:'rain',element:'fire',hp:23000,atk:2600,def:50,gold:3000,xp:15000,art:'infernos',boss:1,charge:3,say:'throws a wave of lava',best:50,wins:'wonFire',rage:'Infernos explodes with rage! The whole volcano shakes!'}};
+  infernos:{n:'Infernos',move:'rain',element:'fire',hp:23000,atk:2600,def:50,gold:3000,xp:15000,art:'infernos',boss:1,charge:3,say:'throws a wave of lava',best:50,wins:'wonFire',rage:'Infernos explodes with rage! The whole volcano shakes!'},
+  // the Underground
+  beetle:{n:'Glow Beetle',element:'shadow',hp:28900,atk:2400,def:44,gold:300,xp:6800,art:'beetle',hits:2,say:'snaps its shiny jaws'},
+  shroom:{n:'Grumpy Mushroom',element:'shadow',hp:31400,atk:2640,def:45,gold:320,xp:7600,art:'shroom',charge:4,say:'puffs a cloud of spores'},
+  frog:{n:'Echo Frog',element:'water',hp:34000,atk:2880,def:46,gold:340,xp:8200,art:'frog',charge:4,say:'croaks so loud that it hurts'},
+  slime:{n:'Moon Slime',element:'water',hp:36600,atk:3040,def:47,gold:360,xp:9000,art:'slime',hits:2,say:'bounces on your head'},
+  spider:{n:'Crystal Spider',element:'shadow',hp:39100,atk:3280,def:48,gold:380,xp:10000,art:'spider',hits:2,say:'strikes with sharp crystal legs'},
+  angler:{n:'Lantern Fish',element:'water',hp:41600,atk:3520,def:49,gold:400,xp:11000,art:'angler',charge:4,say:'bites from behind its little light'},
+  mole:{n:'Digger Mole',element:'shadow',hp:44200,atk:3760,def:50,gold:420,xp:12000,art:'mole',charge:3,say:'swings its giant claws'},
+  eel:{n:'River Eel',element:'water',hp:46800,atk:4000,def:50,gold:440,xp:13000,art:'eel',hits:2,say:'zaps you with a splash'},
+  wisp:{n:'Lost Light',element:'shadow',hp:49300,atk:4240,def:51,gold:470,xp:14200,art:'wisp',hits:2,say:'whispers something cold'},
+  knight:{n:'Drowned Samurai',element:'water',hp:52700,atk:4560,def:52,gold:500,xp:15500,art:'knight',charge:3,say:'swings a rusty, dripping sword'},
+  guardian:{n:'Stone Guardian',element:'shadow',hp:56100,atk:4880,def:54,gold:540,xp:17000,art:'guardian',charge:3,say:'drops its heavy stone fists'},
+  crystal:{n:'Crystal Golem',element:'shadow',hp:61200,atk:5200,def:56,gold:600,xp:18500,art:'crystal',charge:3,say:'throws a shining rock'},
+  below:{n:'THE ONE BELOW THE WORLD',move:'dark',element:'shadow',hp:250000,atk:15000,def:58,gold:20000,xp:80000,art:'below',boss:1,charge:3,say:'reaches out of the dark',best:100,wins:'wonDeep',rage:'All of its eyes open at once. The whole underground trembles!'}};
 // Where every monster lives: which one, then how far right and how far down on the map
 const SPAWNS={
   dungeon:[['lamp',8.5,13],['umb',14.5,15],['kappa',11.5,5],['fox',11,22],['ninja',24,11.5],['storm',24,5],['capt',24.2,22.5],['oni',34.5,13]],
   snow:[['hare',15,12.8],['hare',18.5,16.4],['daruma',15.5,4.5],['daruma',19.5,5.5],['wolf',14.5,23],['wolf',18.5,25.4],
     ['monkey',27,12.4],['monkey',30,17],['lady',27,4.2],['lady',31,5],['golem',26.5,24],['golem',30.5,25.2],['yeti',40.5,14.5]],
   volcano:[['imp',7.5,12.6],['imp',10.4,17.2],['bat',7,4.4],['bat',12,5.6],['crab',6.5,24],['crab',12,25.6],
-    ['sala',19.6,12],['sala',25,17.6],['samurai',20.5,3.6],['samurai',26.4,4.4],['magma',20.6,25],['magma',26.4,25.8],['infernos',40.5,14.5]]};
-const FIRST_ID={dungeon:0,snow:100,volcano:200};             // saves remember beaten monsters by number, so do not change these
+    ['sala',19.6,12],['sala',25,17.6],['samurai',20.5,3.6],['samurai',26.4,4.4],['magma',20.6,25],['magma',26.4,25.8],['infernos',40.5,14.5]],
+  deep:[['beetle',7.5,6],['beetle',15.5,10.6],['beetle',21,17.5],['shroom',7,33],['shroom',15.5,29],['shroom',21,22],
+    ['frog',6.6,28.6],['frog',12.5,34.4],['slime',11,10],['slime',22.4,20.6],['spider',26,5],['spider',36,9.6],['angler',30,9.4],['angler',26,34.6],
+    ['mole',26,30],['mole',36.4,30],['eel',30.5,17.2],['eel',38,22.4],['wisp',46.4,5],['wisp',55,9.8],['knight',46.6,17.4],['knight',54.6,22],
+    ['guardian',46,34.4],['guardian',55.4,30],['crystal',51.5,10],['crystal',50.5,34.6],['below',66,19]]};
+const FIRST_ID={dungeon:0,snow:100,volcano:200,deep:300};             // saves remember beaten monsters by number, so do not change these
 const SNOW_LEVEL=10;                             // the level that opens the snowy path
 // What each monster drops. sell: gold at the forge. luck: chance of its charm (.25 is 1 in 4, 1 is always)
 const DROPS={
@@ -108,7 +137,14 @@ const DROPS={
   imp:{name:'Imp tail',sell:44,charm:'spark',luck:.25},bat:{name:'Ash wing',sell:50,charm:'wing',luck:.25},
   crab:{name:'Lava claw',sell:58,charm:'claw',luck:.25},sala:{name:'Fire scale',sell:66,charm:'scale',luck:.25},
   samurai:{name:'Black glass',sell:76,charm:'shard',luck:.3},magma:{name:'Magma heart',sell:90,charm:'lavacore',luck:.3},
-  infernos:{name:'Eternal flame',sell:900,charm:'sun',luck:1}};
+  infernos:{name:'Eternal flame',sell:900,charm:'sun',luck:1},
+  beetle:{name:'Beetle shell',sell:110,charm:'glowdust',luck:.25},shroom:{name:'Glowing spore',sell:120,charm:'sporecap',luck:.25},
+  frog:{name:'Echo stone',sell:130,charm:'echo',luck:.25},slime:{name:'Moon jelly',sell:140,charm:'jelly',luck:.25},
+  spider:{name:'Crystal silk',sell:155,charm:'web',luck:.25},angler:{name:'Tiny lantern',sell:170,charm:'lure',luck:.25},
+  mole:{name:'Digger claw',sell:185,charm:'drill',luck:.25},eel:{name:'Eel spark',sell:200,charm:'zap',luck:.25},
+  wisp:{name:'Whispering light',sell:220,charm:'hush',luck:.3},knight:{name:'Rusty crest',sell:240,charm:'tide',luck:.3},
+  guardian:{name:'Rune stone',sell:270,charm:'rune',luck:.3},crystal:{name:'Pure crystal',sell:300,charm:'prism',luck:.3},
+  below:{name:'Piece of the dark',sell:5000,charm:'starheart',luck:1}};
 const CHARMS={ // you can wear one at a time
   ember:{name:'Ember charm',atk:3},paper:{name:'Paper charm',def:3},shell:{name:'Shell charm',maxhp:20},bell:{name:'Fox bell',maxmp:8},
   mask:{name:'Shadow mask',def:5},bolt:{name:'Storm ring',atk:5},crest:{name:'Captain crest',atk:4,def:4},heart:{name:'Oni heart',atk:6,maxhp:30},
@@ -118,10 +154,16 @@ const CHARMS={ // you can wear one at a time
   spark:{name:'Spark charm',atk:18},wing:{name:'Bat wing charm',maxmp:45},claw:{name:'Claw charm',def:20},scale:{name:'Scale armor charm',maxhp:140},
   shard:{name:'Black glass charm',atk:14,def:14},lavacore:{name:'Lava core',atk:18,def:12,maxhp:60},sun:{name:'Infernal crown',atk:30,def:20,maxhp:150},
   clover:{name:'Lucky clover',atk:4,def:4,maxmp:15},flake:{name:'Snowflake charm',atk:10,def:10,maxhp:60},egg:{name:'Dragon egg',atk:24,def:16,maxhp:120},
-  phoenix:{name:'Phoenix charm',atk:14,def:14,maxhp:90}};
+  phoenix:{name:'Phoenix charm',atk:14,def:14,maxhp:90},
+  glowdust:{name:'Glow dust charm',atk:34},sporecap:{name:'Mushroom charm',def:34},echo:{name:'Echo charm',maxmp:80},jelly:{name:'Jelly charm',maxhp:260},
+  web:{name:'Silk charm',atk:20,def:20},lure:{name:'Little lantern charm',atk:42},drill:{name:'Digger charm',atk:46},zap:{name:'Spark ring',atk:24,maxmp:60},
+  hush:{name:'Whisper charm',def:24,maxmp:70},tide:{name:'Tide charm',def:30,maxhp:200},rune:{name:'Rune charm',def:52},prism:{name:'Prism charm',atk:36,def:30,maxhp:150},
+  starheart:{name:'Heart of the stars',atk:70,def:50,maxhp:400},firefly:{name:'Firefly charm',atk:32,def:26,maxhp:180},moss:{name:'Moss charm',atk:26,def:26,maxhp:160}};
+const MOSS_PRICE=4000;                          // Sabi sells the Moss charm in Glowmoss Village
+const CHARM_SLOT_PRICE=10000;                   // Sabi sells one extra charm slot, one time only
 const PHOENIX_PRICE=1200;                       // Kazan sells the Phoenix charm in Emberfall
 const SNOWBELL_PRICE=350;                       // Goro sells the Snowbell charm in the snow village
-const SWORDS=[{name:'Training blade',atk:0},{name:'Steel katana',atk:6},{name:'Moonlight katana',atk:13},{name:'Frost katana',atk:22},{name:'Dragon katana',atk:40}];
+const SWORDS=[{name:'Training blade',atk:0},{name:'Steel katana',atk:6},{name:'Moonlight katana',atk:13},{name:'Frost katana',atk:22},{name:'Dragon katana',atk:40},{name:'Starlight katana',atk:75}];
 const CLOAK={name:'Shadow cloak',def:5};
 // part: food heals at least this much of your full health or chi, so it stays useful at high levels
 const FOOD={rice:{name:'Rice ball',hp:50,part:.3},tea:{name:'Green tea',mp:15,part:.3}};
@@ -159,8 +201,8 @@ const HERO_SPEED=4.4;                            // map squares per second
 const SENSES={notice:3.8,surprise:.55,giveUp:6,leash:6,calmSpeed:1,angrySpeed:2.5};
 // Mochi the cat. perfect: how much harder she scratches after your perfect press.
 // purrHeal: how much of your health a purr gives back. purrRest: turns before she can purr again.
-// training: how much stronger each of her own levels makes her (.3 is 30%). price: gold for the next level, times her level now.
-const MOCHI={maxLevel:20,training:.3,price:40,atk:2,perLevel:.5,perfect:1.5,purrLevel:4,purrHeal:.1,purrBelow:.5,purrRest:3};
+// power: 2 doubles her whole attack. training: how much stronger each of her own levels makes her (.3 is 30%). price: gold for the next level, times her level now.
+const MOCHI={power:2,maxLevel:20,training:.3,price:40,atk:2,perLevel:.5,perfect:1.5,purrLevel:4,purrHeal:.1,purrBelow:.5,purrRest:3};
 const FOOD_LUCK=.25;                             // chance that a monster also drops a rice ball or tea
 // How your ninja can look. The first choice in each list is what you start with. Add your own colors here!
 const LOOKS={
@@ -218,8 +260,9 @@ const LOOKS={
 const UPGRADES=[
   {atk:2,gold:20,needs:{lamp:2,umb:2}},{atk:2,gold:40,needs:{kappa:2,fox:2}},{atk:3,gold:80,needs:{ninja:2,storm:2}},{atk:3,gold:120,needs:{capt:2,storm:2}},
   {atk:4,gold:200,needs:{hare:3,daruma:3}},{atk:5,gold:300,needs:{wolf:5,monkey:3}},{atk:6,gold:400,needs:{lady:3,monkey:3}},{atk:8,gold:500,needs:{golem:4,lady:4}},
-  {atk:9,gold:700,needs:{imp:3,bat:3}},{atk:10,gold:900,needs:{crab:4,sala:3}},{atk:12,gold:1200,needs:{samurai:4,sala:4}},{atk:15,gold:1500,needs:{magma:5,samurai:4}}];
-const BLADE_COLORS=[{from:0,color:''},{from:3,color:'#7fd0ff'},{from:6,color:'#c08bff'},{from:8,color:'#ffb52e'},{from:12,color:'#ff4a3c'}]; // how the blade glows
+  {atk:9,gold:700,needs:{imp:3,bat:3}},{atk:10,gold:900,needs:{crab:4,sala:3}},{atk:12,gold:1200,needs:{samurai:4,sala:4}},{atk:15,gold:1500,needs:{magma:5,samurai:4}},
+  {atk:18,gold:2500,needs:{beetle:3,shroom:3}},{atk:21,gold:3200,needs:{frog:2,spider:3}},{atk:25,gold:4000,needs:{eel:3,mole:2}},{atk:32,gold:5000,needs:{crystal:3,guardian:3}}];
+const BLADE_COLORS=[{from:0,color:''},{from:3,color:'#7fd0ff'},{from:6,color:'#c08bff'},{from:8,color:'#ffb52e'},{from:12,color:'#ff4a3c'},{from:16,color:'#4ff0dc'}]; // how the blade glows
 // The dojos. A set is 5 repeats and gives 2.5%. 10 sets is 25%, the most you can get for each stat in each village.
 const DOJO={reps:5,perSet:2.5,maxSets:10};
 const DRILLS={
@@ -228,8 +271,8 @@ const DRILLS={
   maxmp:{name:'Chi training',word:'Chi',how:'Breathe slowly, 5 times. Stop the ring between the green circles.'},
   maxhp:{name:'Health training',word:'Health',how:'Lift the boulder 5 times! Press Space or tap as fast as you can.'}};
 // Boss rematches in your mind. The bosses grow with your level and your dojo training. xp is the part of the real XP you get.
-const DREAM={perLevel:{oni:{hp:.4,atk:.4},yeti:{hp:.05,atk:.05},infernos:{hp:.03,atk:.03}},perTraining:{hp:1.2,atk:1.6},xp:.3,
-  expects:{oni:0,yeti:0,infernos:.4}};          // how much training the real boss is already made for
+const DREAM={perLevel:{oni:{hp:.4,atk:.4},yeti:{hp:.05,atk:.05},infernos:{hp:.03,atk:.03},below:{hp:.015,atk:.015}},perTraining:{hp:1.2,atk:1.6},xp:.3,
+  expects:{oni:0,yeti:0,infernos:.4,below:.6}};          // how much training the real boss is already made for
 // Settings. start is what you get the first time you play. value is the number the game uses.
 const SETTINGS={
   difficulty:{tab:'Game',name:'Difficulty: how hard monsters hit',start:'normal',choices:[{id:'easy',name:'Easy',value:.7},{id:'normal',name:'Normal',value:1},{id:'hard',name:'Hard',value:1.35}]},
@@ -258,8 +301,11 @@ const TITLES=[
   {id:'fire',name:'Lava Walker',how:'Reach the volcanoes',done:hero=>hero.seenFire},
   {id:'flame',name:'Flame Lord',how:'Beat Infernos',done:hero=>hero.wonFire},
   {id:'phoenix',name:'Rising Phoenix',how:'Beat Infernos',done:hero=>hero.wonFire},
+  {id:'fallen',name:'The One Who Fell',how:'Fall into the Underground',done:hero=>hero.seenDeep},
+  {id:'star',name:'Star of the Underground',how:'Beat THE ONE BELOW THE WORLD',done:hero=>hero.wonDeep},
   {id:'helper',name:'Village Hero',how:'Finish every side quest',done:hero=>QUESTS.every(q=>hero.quests[q.id]?.done)},
-  {id:'legend',name:'Living Legend',how:'Reach level 30',done:hero=>hero.lv>=30}];
+  {id:'legend',name:'Living Legend',how:'Reach level 50',done:hero=>hero.lv>=50},
+  {id:'strongest',name:'THE STRONGEST',how:'Reach level 100 and beat THE ONE BELOW THE WORLD',done:hero=>hero.lv>=100&&hero.wonDeep}];
 /* ======================================================= */
 
 /* The usernames and passwords for the Account button. Everyone can read this file, so never use a real password here. */

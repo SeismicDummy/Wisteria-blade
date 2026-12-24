@@ -11,7 +11,7 @@ const Mochi = (() => {
   /* She grows with you. Each training adds a part of that, and always at least 1. */
   const attack = ({ lv, mochiLv }) => {
     const natural = MOCHI.atk + MOCHI.perLevel * lv;
-    return Math.round(natural + (mochiLv - 1) * Math.max(1, natural * MOCHI.training));
+    return MOCHI.power * Math.round(natural + (mochiLv - 1) * Math.max(1, natural * MOCHI.training));
   };
 
   /* Gold for her next level, or null when she is at the top. */

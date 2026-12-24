@@ -4,8 +4,8 @@ const Hero = (() => {
 
   const create = () => ({
     lv: 1, xp: 0, hp: START.hp, mp: START.mp, maxhp: START.hp, maxmp: START.mp, atk: START.atk, def: START.def,
-    gold: 10, rice: 2, tea: 1, sword: 0, swords: [0], cloak: 0, cloakOn: 0, charm: '', charms: [], loot: {}, mochi: 0, mochiLv: 1, wonSnow: 0, seenSnow: 0, wonFire: 0, seenFire: 0, title: 'young', titles: ['young'],
-    map: 'town', x: 12.5, y: 9.6, dead: [], lit: [], open: [], quest: 0, won: 0, time: 0, perf: 0, dojo: {}, dojoAdded: {}, faced: [], forge: 0, quests: {},
+    gold: 10, rice: 2, tea: 1, sword: 0, swords: [0], cloak: 0, cloakOn: 0, charm: '', charm2: '', charmSlot: 0, charms: [], loot: {}, mochi: 0, mochiLv: 1, wonSnow: 0, seenSnow: 0, wonFire: 0, seenFire: 0, wonDeep: 0, seenDeep: 0, title: 'young', titles: ['young'],
+    map: 'town', x: 12.5, y: 9.6, dead: [], lit: [], open: [], quest: 0, won: 0, time: 0, perf: 0, dojo: {}, dojoAdded: {}, practice: {}, faced: [], forge: 0, quests: {},
   });
 
   /* Saves made before the inventory existed do not have the newer fields, so fill them in. */
@@ -49,14 +49,21 @@ const Hero = (() => {
     addStats(hero, CLOAK, hero.cloakOn ? 1 : -1);
   };
 
+  /* The charms you wear, oldest first. The extra slot from the shop makes room for a second one. */
+  const wornCharms = ({ charm, charm2 }) => [charm, charm2].filter(Boolean);
+  const charmSlots = hero => hero.charmSlot ? 2 : 1;
+
+  /* Takes a charm off, or puts it on. When every slot is full, the oldest charm makes room. */
   const toggleCharm = (hero, id) => {
-    addStats(hero, CHARMS[hero.charm], -1);
-    hero.charm = hero.charm === id ? '' : id;
-    addStats(hero, CHARMS[hero.charm], 1);
+    const before = wornCharms(hero);
+    const after = before.includes(id) ? before.filter(charm => charm !== id) : [...before, id].slice(-charmSlots(hero));
+    for (const charm of before) if (!after.includes(charm)) addStats(hero, CHARMS[charm], -1);
+    for (const charm of after) if (!before.includes(charm)) addStats(hero, CHARMS[charm], 1);
+    [hero.charm = '', hero.charm2 = ''] = after;
   };
 
   const perks = gear => Object.keys(STAT_WORDS).filter(stat => gear[stat])
     .map(stat => `+${gear[stat]} ${STAT_WORDS[stat]}`).join(', ') || 'No bonus';
 
-  return { create, fromSave, addStats, eat, foodPower, useSword, toggleCloak, toggleCharm, perks };
+  return { create, fromSave, addStats, eat, foodPower, useSword, toggleCloak, toggleCharm, wornCharms, charmSlots, perks };
 })();

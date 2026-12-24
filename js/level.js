@@ -26,9 +26,11 @@ const Level = (() => {
     return reached;
   };
 
+  const cardPower = level => BIG_TRAINING.find(({ above }) => level > above)?.times ?? 1;
+
   /* The training cards for the level you just reached. */
   const cards = level => TRAINING.map(card => {
-    const value = card.v * (level > BIG_TRAINING.above ? BIG_TRAINING.times : 1);
+    const value = card.v * cardPower(level);
     return { ...card, v: value, d: card.d.replace(card.v, value) };
   });
 
