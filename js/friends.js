@@ -10,8 +10,8 @@ const Friends = (() => {
   };
 
   /* Everything other players may know about you. */
-  const card = (hero, { look, name, dir, moving, fighting, hello = null }) => ({
-    name, look, hello, dir, moving: moving ? 1 : 0, fighting: fighting ? 1 : 0, lv: hero.lv, mochi: hero.mochi ? 1 : 0,
+  const card = (hero, { look, name, dir, moving, running, fighting, hello = null }) => ({
+    name, look, hello, dir, moving: moving ? 1 : 0, running: running ? 1 : 0, fighting: fighting ? 1 : 0, lv: hero.lv, mochi: hero.mochi ? 1 : 0,
     map: hero.map, x: Math.round(hero.x * 100) / 100, y: Math.round(hero.y * 100) / 100,
   });
 
@@ -22,7 +22,7 @@ const Friends = (() => {
     const name = nickname(sent?.name);
     if (!name || !Number.isFinite(sent.x) || !Number.isFinite(sent.y)) return null;
     return {
-      name, look: Look.clean(sent.look), hello: readHello(sent.hello), mochi: !!sent.mochi, moving: !!sent.moving, fighting: !!sent.fighting,
+      name, look: Look.clean(sent.look), hello: readHello(sent.hello), mochi: !!sent.mochi, moving: !!sent.moving, running: !!sent.running, fighting: !!sent.fighting,
       dir: [0, 1, 2, 3].includes(sent.dir) ? sent.dir : 0, lv: Number.isFinite(sent.lv) ? between(Math.floor(sent.lv), 1, 999) : 1,
       map: Object.hasOwn(MAP_NAMES, sent.map) ? sent.map : '', x: between(sent.x, 0, 99), y: between(sent.y, 0, 99),
     };

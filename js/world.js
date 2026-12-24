@@ -8,7 +8,9 @@ const World = (() => {
   const snowOpen = hero => !!hero.won && hero.lv >= SNOW_LEVEL;
   const fireOpen = hero => !!hero.wonSnow;
   const deepOpen = hero => !!hero.wonFire;
-  const falls = ({ map, x }) => map === 'trail' && x > FALL_AT; // the ground breaks under you
+  const holeOpen = ({ map, seenDeep }) => map === 'trail' && !!seenDeep; // the ground breaks once, and the hole stays
+  const falls = hero => hero.map === 'trail' && hero.x > FALL_AT && !holeOpen(hero);
+  const inHole = (hero, x, y) => holeOpen(hero) && Math.hypot((x - HOLE.x) / HOLE.wide, (y - HOLE.y) / HOLE.high) < 1;
   const nextBoss = hero => !hero.won ? 'oni' : !hero.wonSnow ? 'yeti' : !hero.wonFire ? 'infernos' : !hero.wonDeep ? 'below' : null;
   /* Places a dream guide can send you to: only ones you know, and not the one you are in. */
   const trips = hero => DREAM_SPOTS.filter(({ map, known }) => map !== hero.map && (!known || hero[known]) && hero.quest);
@@ -42,10 +44,10 @@ const World = (() => {
 
   const underground = ({ map, lv, seenDeep }) => {
     const { best, n } = FOES.below;
-    if (map === 'trail') return 'Follow the quiet path. What could go wrong?';
+    if (map === 'trail') return seenDeep ? 'Climb down the rope to Glowmoss Village.' : 'Follow the quiet path. What could go wrong?';
     if (map === 'deep') return lv < best ? `Train in the dark. ${n} is best at level ${best}.` : `You are ready. Face ${n} in the far east!`;
     if (map === 'hollow' || /^cave/.test(map)) return 'Go east from Glowmoss Village into the Underground.';
-    return seenDeep ? 'The Underground is waiting. A dream guide can send you there.' : 'A quiet path is open behind Infernos, in the far east of the volcanoes.';
+    return seenDeep ? 'The Underground is waiting. Climb down the rope behind Infernos, or ask a dream guide.' : 'A quiet path is open behind Infernos, in the far east of the volcanoes.';
   };
   const goal = hero => {
     if (/dojo/.test(hero.map)) return 'Train with the master. Every set makes you stronger!';
@@ -69,5 +71,5 @@ const World = (() => {
   const hides = ({ x, y, fromY = 0, deep = 3.2 }, hero) =>
     hero.y < y - fromY && hero.y > y - deep && Math.abs(hero.x - x) < 2.4;
 
-  return { trips, spawnId, afterRest, snowOpen, fireOpen, deepOpen, falls, nextBoss, wakeUp, goal, leave, hides };
+  return { trips, spawnId, afterRest, snowOpen, fireOpen, deepOpen, falls, holeOpen, inHole, nextBoss, wakeUp, goal, leave, hides };
 })();

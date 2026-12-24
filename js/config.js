@@ -25,6 +25,7 @@ const HELP={power:.5,reach:5,most:3};            // friends in battle. power: .5
 const MAP_NAMES={town:'the wisteria village',dungeon:'the bamboo grove',village:'Snowbell Village',snow:'the Snowy Mountains',emberfall:'Emberfall Village',volcano:'the volcanoes',dojo:'a dojo',icedojo:'a dojo',firedojo:'a dojo',
   trail:'the quiet path',hollow:'Glowmoss Village',deep:'the Underground',cavedojo:'a dojo',caveinn:'the Moss Inn',caveshop:'the cave shop',cavehome:'a cave house'};
 const FALL_AT=13;                                // how far right the ground breaks on the quiet path
+const HOLE={x:14.2,y:7,wide:2.7,high:1.5};       // the hole that stays there after your first fall, in map squares
 // Where the dream guides can send you, once you have been there. known: what the hero needs. x and y: where you wake up.
 const DREAM_SPOTS=[
   {map:'town',name:'Wisteria village',note:'Home, sweet home',x:12.5,y:9.6},
@@ -196,7 +197,7 @@ const MODES=[
   {id:'inferno',name:'Inferno mode',charm:'sun',wins:'wonFire',turns:5,attack:5,shout:'The Infernal crown explodes with fire... INFERNO MODE!',you:'You are on fire!',mood:'Too hot!',end:'The fire goes out. You are a ninja again.',
     marks:{shape:'blaze',skin:'#4a0d06',mask:'#ffd93b'},aura:{glow:'#ff7a1f',flames:['#e32a14','#ff8a1c','#ffd93b'],heart:'#fff2a0',sparks:['#ffd93b','#ff5a1f']}}];
 const FIRST_HIT={sneak:1.5,caught:.4};           // how hard the free first hit is, for you and for angry monsters
-const HERO_SPEED=4.4;                            // map squares per second
+const HERO_SPEED={walk:2.5,run:5};                // map squares per second. Walking is as fast as an angry monster
 // How monsters act. notice: how close you get before they see you. surprise: seconds they stare first.
 // giveUp: how far you must run. leash: how far from home they will chase you.
 const SENSES={notice:3.8,surprise:.55,giveUp:6,leash:6,calmSpeed:1,angrySpeed:2.5};
@@ -205,6 +206,8 @@ const SENSES={notice:3.8,surprise:.55,giveUp:6,leash:6,calmSpeed:1,angrySpeed:2.
 // power: 2 doubles her whole attack. training: how much stronger each of her own levels makes her (.3 is 30%). price: gold for the next level, times her level now.
 const MOCHI={power:2,maxLevel:20,training:.3,price:40,atk:2,perLevel:.5,perfect:1.5,purrLevel:4,purrHeal:.1,purrBelow:.5,purrRest:3};
 const FOOD_LUCK=.25;                             // chance that a monster also drops a rice ball or tea
+// The shape of all people. head: how big (1 is a big cartoon head). chin, hips and hand: how high they are (up is below 0). wide: how wide the body is. up: how far the body is lifted for long legs.
+const FIGURE={head:.95,chin:-47.8,wide:1.08,up:14,hips:-23,hand:[15,-30]};
 // How your ninja can look. The first choice in each list is what you start with. Add your own colors here!
 const LOOKS={
   hair:{tab:'Hair',name:'Hair style',choices:[
