@@ -1,0 +1,96 @@
+:root{color-scheme:dark;--ink:#fbf4ff;--panel:#241a3d;--edge:#b79be8;--red:#e8452f;--hp:#ff6b57;--mp:#7cc8ff;--gold:#ffd98a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#1b1430;color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+h1,h2{font-family:"Kaisei Decol",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+button{font:700 16px/1.25 "Zen Maru Gothic",system-ui,sans-serif;color:var(--ink);background:#3a2b60;border:2px solid #6d54a6;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;text-align:left}
+button:hover{background:#4a3879}
+button:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px;background:#4a3879}
+button:disabled{opacity:.45;cursor:default}
+button small{display:block;font-weight:500;font-size:13px;opacity:.85}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(9vh,28px) 16px 16px;text-align:center}
+#title h1{font-size:clamp(44px,9vw,84px);text-shadow:0 4px 0 #3a1f5e}
+#title p{margin:12px 0 22px;font-size:17px;max-width:38ch;background:#241a3dd9;border-radius:12px;padding:8px 16px}
+#title div{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#title button{min-width:150px;text-align:center}
+.main{background:var(--red);border-color:#ff9a83}.main:hover,.main:focus{background:#f35c45}
+#hud{position:fixed;left:12px;top:12px;width:min(230px,56vw);background:#241a3de8;border-radius:12px;padding:8px 12px}
+#hud b{display:flex;justify-content:space-between;gap:8px}
+#hud b span:last-child{color:var(--gold)}
+.bar{height:16px;border-radius:8px;background:#0f0a1e;margin-top:5px;position:relative;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;transition:width .3s}
+.bar em{position:absolute;inset:0;font:700 13px/16px "Zen Maru Gothic",sans-serif;text-align:center;text-shadow:0 1px 2px #000,0 0 3px #000}
+#ttl{display:block;font-size:14px;line-height:1.3;color:var(--edge);font-weight:700}
+#goal{position:fixed;left:12px;top:152px;max-width:min(300px,70vw);font-size:14px;line-height:1.35;background:#241a3dc9;border-radius:8px;padding:5px 12px}
+#top{position:fixed;right:12px;top:12px;display:flex;gap:8px}
+#tip{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff7e6;color:#33204f;font-weight:700;padding:6px 16px;border-radius:20px;white-space:nowrap}
+.box{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(720px,calc(100% - 24px));background:var(--panel);border:2px solid var(--edge);border-radius:14px;padding:14px 18px}
+#dlg h2{font-size:20px;color:var(--gold);margin-bottom:6px}
+#dlg p{margin:0;min-height:3em}
+#dlg div{display:grid;gap:8px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+#more{position:absolute;right:16px;bottom:6px;font-size:13px;opacity:.8}
+#fight{min-height:176px}
+#log{margin:0 0 10px;min-height:1.5em;font-weight:700}
+#cmd{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+#foe{position:fixed;right:12px;top:68px;width:min(260px,56vw);background:#241a3de8;border-radius:12px;padding:8px 12px}
+#fe{float:right;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;color:#1b1430}#fe:empty{display:none}
+#cmd .strong{border-color:var(--gold);background:#5a4522}
+#lvl{position:fixed;inset:0;background:#1b1430d9;display:grid;place-items:center;overflow:auto;padding:16px;touch-action:auto}
+#lvl section{width:min(680px,100%);text-align:center}
+#lvl h2{font-size:clamp(34px,7vw,52px)}
+#stones{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:18px 0 8px}
+#stones span{flex:0 1 54px;height:26px;border-radius:50%;background:#3b3158;font-weight:700;line-height:26px;font-size:14px;color:#9c8cc4}
+#stones .on{background:#c9b4f3;color:#33204f}#stones .now{background:var(--gold);color:#33204f;height:36px;line-height:36px;font-size:18px}
+#boss{display:inline-block;margin:6px 0 4px;background:var(--red);border-radius:8px;padding:4px 14px;font-weight:700}#boss:empty{display:none}
+#gains{margin:8px 0 14px;font-size:17px}
+#cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:10px}
+#cards button{padding:16px;font-size:18px;text-align:center}
+#pad{position:fixed;left:14px;bottom:18px;width:150px;height:150px;border-radius:50%;background:#241a3daa;border:2px solid #b79be888}
+#pad i{position:absolute;left:47px;top:47px;width:52px;height:52px;border-radius:50%;background:#c9b4f3}
+#act{position:fixed;right:20px;bottom:46px;width:92px;height:92px;border-radius:50%;text-align:center;background:var(--red);border-color:#ff9a83;padding:4px}
+#drops{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 16px}
+#drops span{display:flex;align-items:center;gap:8px;background:#3a2b60;border-radius:10px;padding:4px 14px 4px 6px;font-weight:700}
+#drops canvas{width:40px;height:40px}#drops .rare{background:var(--gold);color:#33204f}
+.panel{position:fixed;inset:0;background:#1b1430d9;display:grid;place-items:center;overflow:auto;padding:12px;touch-action:auto}
+.panel section{width:min(760px,100%);background:var(--panel);border:2px solid var(--edge);border-radius:14px;padding:16px 18px}
+.panel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.panel h2{font-size:32px}
+#cols{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px}
+#who{background:#4a3879;border-radius:12px;padding:10px 14px}#me{display:block;width:110px;height:120px;margin:0 auto 6px}
+#stats{display:grid;grid-template-columns:auto auto;margin:0;gap:2px 8px}#stats dd{margin:0;text-align:right;font-weight:700}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.tabs button{padding-inline:4px;text-align:center}
+.tabs [aria-pressed=true]{background:var(--edge);border-color:var(--edge);color:#241a3d}
+#slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin:12px 0;min-height:144px;align-content:start}
+#slots button{position:relative;height:68px;padding:0;display:grid;place-items:center;background:#1b1430}#slots canvas{width:48px;height:48px}
+#slots [aria-pressed=true]{border-color:var(--gold);background:#4a3879}
+#slots em,#slots u{position:absolute;right:6px;bottom:2px;font:700 14px/1.3 "Zen Maru Gothic",sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;text-decoration:none}#slots u{color:var(--gold)}
+#info{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:92px;background:#1b1430;border-radius:10px;padding:10px 14px}#info p{margin:2px 0 0;font-size:15px;line-height:1.4}#do{flex:none}
+#lookcols{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
+#stage{background:#4a3879;border-radius:12px;padding:10px;display:grid;justify-items:center;align-content:space-between;gap:8px}#mirror{width:170px;height:210px}#random{text-align:center;width:100%}
+#choices{min-height:290px}#choices p{margin:14px 0 8px;font-weight:700}#choices div{display:flex;flex-wrap:wrap;gap:8px}
+#choices button{width:48px;height:48px;padding:0;text-align:center;font-size:13px;border:3px solid #6d54a6}#choices .head{width:64px;height:64px;background:#4a3879;display:grid;place-items:center}#choices canvas{width:56px;height:56px}
+#choices [aria-pressed=true]{border-color:#fff;outline:3px solid var(--gold);outline-offset:1px}#choices button:focus-visible{outline:4px solid #fff}
+#settings section{width:min(620px,100%)}#options{height:min(400px,56vh);overflow:auto;margin:4px 0 14px;padding:3px;touch-action:pan-y}#options p{margin:14px 0 8px;font-weight:700}
+.pick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.pick button{text-align:center;padding-inline:4px}
+.pick [aria-pressed=true],.titles [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#33204f}
+.titles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}#quit{width:100%;text-align:center}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:var(--gold);color:#33204f;font-weight:700;padding:10px 20px;border-radius:12px;text-align:center;z-index:2}
+[data-text=big] #dlg p,[data-text=big] #log{font-size:21px}[data-text=big] #goal,[data-text=big] button small{font-size:16px}
+@media(max-width:640px){#lookcols{grid-template-columns:minmax(0,1fr);gap:12px}#stage{display:flex;align-items:center;justify-content:space-around}#mirror{width:113px;height:140px}#random{width:auto}#foe{top:144px}#goal{max-width:56vw}#toast{top:214px}#top{flex-direction:column-reverse;align-items:flex-end}#cols{grid-template-columns:minmax(0,1fr);gap:12px}#who{display:flex;gap:14px;align-items:center}#me{width:82px;height:90px;margin:0}#stats{flex:1;font-size:15px;line-height:1.35}}
+@media(max-height:480px){#fight{min-height:0;padding:8px 14px}#log{margin-bottom:6px}#title{padding-top:20px}#goal{display:none}}
+#net{align-self:center;max-width:min(420px,44vw);background:#241a3dc9;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700}
+#online section{width:min(620px,100%)}#online p{margin:0 0 12px}#online h3{margin:0 0 6px;font-size:16px}#online .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#offline{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:12px}#offline[hidden]{display:none}#online .card{background:#1b1430;border-radius:12px;padding:14px}#connected{margin-bottom:12px}
+#sid,#roomid{display:block;font:700 34px/1.2 "Kaisei Decol",serif;color:var(--gold);margin:4px 0 12px;user-select:all}#online label{display:block;font-size:14px;margin-bottom:6px}
+#fid{width:100%;font:700 18px "Zen Maru Gothic",sans-serif;color:var(--ink);background:#3a2b60;border:2px solid #6d54a6;border-radius:10px;padding:8px 12px;min-height:44px;margin-bottom:10px;text-transform:uppercase}#fid::placeholder{color:#a797cf}#fid:focus{outline:3px solid var(--gold)}
+#players{margin:0 0 12px;padding-left:20px}#netsay:empty{display:none}#netsay{color:var(--gold);font-weight:700}#online .note{font-size:14px;opacity:.85;margin:0}
+#account section{width:min(560px,100%)}#account p{margin:0 0 12px}#account h3{margin:0 0 4px;font-size:18px}#account .note{font-size:14px;opacity:.85}#account .row{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#account .card{background:#1b1430;border-radius:12px;padding:14px;margin-bottom:12px}#accin .card{display:flex;gap:14px;align-items:center}#accin .card p{margin:0}#accface canvas{width:72px;height:72px;display:block}#account .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}#accsay{color:var(--gold);font-weight:700}#account #accsay{margin:12px 0 0}#accsay:empty{display:none}
+#ink{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+[data-graphics=pixel] canvas:not(#ink){image-rendering:pixelated}
+[data-graphics=pixel] :is(h1,h2){font-family:"Pixelify Sans","Zen Maru Gothic",sans-serif}
+[data-graphics=pixel] :is(button,.box,.panel section,#hud,#foe,#goal,.card,#info,.bar,.bar i,#toast,#tip,#net,#title p){border-radius:3px}
+[data-graphics=pixel] :is(.box,.panel section){box-shadow:inset 0 0 0 3px #1b1430,inset 0 0 0 5px #4b3a78,0 6px 0 #0d0819}[data-graphics=pixel] button:not(:disabled){box-shadow:inset 2px 2px 0 #ffffff2e,inset -2px -3px 0 #00000045}
+[data-graphics=pixel] #title h1{text-shadow:0 5px 0 #3a1f5e,0 9px 0 #1b1430}
+#account label{display:block;margin:0 0 12px;font-weight:700}#account input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;font:inherit;color:#fff7e6;background:#1b1430;border:2px solid #6d54a6;border-radius:10px}#account input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[data-graphics=pixel] #account input{border-radius:3px}
+#acccard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px}#acccard dd{margin:0;font-weight:700;color:var(--gold);user-select:text;overflow-wrap:anywhere}#account #names{margin:12px 0 0}

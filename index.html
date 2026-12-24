@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Wisteria Blade</title>
+<meta name="claude:search" content="A small ninja role-playing game with a town, a bamboo grove with an oni boss, a snowy village, snowy mountains with a yeti boss, and volcanoes with a fire boss. The player designs a ninja, walks around, talks to villagers, teams up with a cat, fights turn-based battles with timed button presses, earns XP to level up, and collects monster drops, swords and charms in an inventory. Drawn as pixel art in wisteria purple, bamboo green and vermilion. Also known as: ninja RPG, JRPG, turn-based adventure, browser game. Friends can join the same server ID and walk around together.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Pixelify+Sans:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<meta name="theme-color" content="#1b1430"><link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<canvas id="cv" aria-label="Wisteria Blade game world"></canvas><canvas id="ink" aria-hidden="true"></canvas>
+<div id="title"><h1>Wisteria Blade</h1><p>An oni has stolen the light from the bamboo grove. Only one young ninja is brave enough to walk in.</p>
+<div><button id="cont" class="main">Continue</button><button id="new" class="main">New game</button><button id="ninja">My ninja</button><button id="multi">Multiplayer<small id="myid"></small></button><button id="acc">Account<small id="accsmall"></small></button><button id="install" hidden>Install app</button></div></div>
+<div id="hud" hidden><b><span id="hl"></span><span id="hg"></span></b><span id="ttl"></span><div class="bar"><i id="hb" style="background:var(--hp)"></i><em id="ht"></em></div><div class="bar"><i id="mb" style="background:#3f8fd6"></i><em id="mt"></em></div><div class="bar"><i id="xb" style="background:#b8862b"></i><em id="xt"></em></div></div>
+<div id="goal" hidden></div>
+<div id="top"><span id="net" hidden></span><button id="hi" hidden>Say hi</button><button id="bag" hidden>Inventory</button><button id="gear">Settings</button></div>
+<div id="tip" hidden></div>
+<div id="pad" hidden><i></i></div><button id="act" hidden>Action</button>
+<div id="foe" hidden><b id="fn"></b><span id="fe"></span><div class="bar"><i id="fb" style="background:var(--hp)"></i><em id="ft"></em></div></div>
+<div id="fight" class="box" hidden><p id="log" aria-live="polite"></p><div id="cmd"></div></div>
+<div id="dlg" class="box" hidden><h2></h2><p aria-live="polite"></p><div></div><span id="more">Space or tap</span></div>
+<div id="lvl" hidden><section><h2></h2><div id="stones"></div><p id="boss"></p><div id="gains"></div><b id="dropped">The monster dropped</b><div id="drops"></div><b id="ask"></b><div id="cards"></div></section></div>
+<div id="inv" class="panel" hidden><section role="dialog" aria-label="Inventory"><header><h2>Inventory</h2><button id="shut">Close</button></header>
+<div id="cols"><div id="who"><canvas id="me" width="220" height="240" aria-hidden="true"></canvas><dl id="stats"></dl></div>
+<div><div id="tabs" class="tabs"></div><div id="slots"></div><div id="info" aria-live="polite"><div><b id="in"></b><p id="id"></p></div><div id="do"></div></div></div></div></section></div>
+<div id="toast" role="status" hidden></div>
+<div id="settings" class="panel" hidden><section role="dialog" aria-label="Settings"><header><h2>Settings</h2><button id="setdone" class="main">Done</button></header>
+<div id="settabs" class="tabs"></div><div id="options"></div><button id="quit">Save and go to the main menu</button></section></div>
+<div id="account" class="panel" hidden><section role="dialog" aria-label="Account"><header><h2>Account</h2><button id="accdone" class="main">Done</button></header>
+<form id="accout" autocomplete="off"><p>Log in, or make a new account with your own ninja.</p><label>Username<input id="user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30"></label><label>Password<input id="pass" type="password" autocomplete="off" maxlength="30"></label><p class="note">Only use a password that you got from this game. Never type your other passwords here.</p><div class="row"><button id="login" class="main">Log in</button><button id="signup" type="button">Create a new account</button></div><p id="names" class="note" hidden></p></form>
+<form id="accnew" autocomplete="off" hidden><p>Pick a username. The game makes up a password for you!</p><label>Username<input id="newname" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="12"></label><p class="note">Use a made-up name, not your real full name. The account only works on this computer.</p><div class="row"><button id="create" class="main">Create account</button><button id="newback" type="button">Back</button></div></form>
+<div id="acccard" hidden><p>Welcome! This is your login card:</p><div class="card"><dl><dt>Username</dt><dd id="cardname"></dd><dt>Password</dt><dd id="cardpass"></dd></dl></div><p class="note">Copy it into your own notes now. The game does not keep your password, so it cannot show it again.</p><div class="row"><button id="cardcopy" class="main">Copy my card</button><button id="cardok">I saved it</button></div></div>
+<div id="accin" hidden><div class="card"><span id="accface"></span><div><h3 id="acchi">You are logged in!</h3><p id="accnote"></p></div></div><p id="accwhere" class="note"></p><div class="row"><button id="savenow" class="main">Save now</button><button id="goonline">Also save online</button><button id="logout">Log out</button></div></div>
+<div id="accask" hidden><p>You have two different ninjas. Which one do you want to keep? The other one will be replaced!</p><div class="two"><div class="card"><h3>On this computer</h3><p id="herenote"></p><button id="keephere">Keep this one</button></div><div class="card"><h3>In your account</h3><p id="therenote"></p><button id="keepthere">Keep this one</button></div></div></div>
+<p id="accsay" role="status"></p></section></div>
+<div id="online" class="panel" hidden><section role="dialog" aria-label="Multiplayer"><header><h2>Multiplayer</h2><button id="netdone" class="main">Done</button></header>
+<p class="row"><span>Your ninja name: <b id="nick"></b></span><button id="newnick">New name</button></p>
+<div id="offline"><div class="card"><h3>Your server ID</h3><b id="sid"></b><div class="row"><button id="host" class="main">Start my server</button><button id="copy">Copy ID</button></div></div>
+<form id="joinform" class="card"><h3>Join a friend</h3><label for="fid">Type their server ID</label><input id="fid" placeholder="WOLF-4821" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="join">Join</button></form></div>
+<div id="connected" class="card" hidden><h3>Server ID</h3><b id="roomid"></b><p id="count"></p><ul id="players"></ul><div class="row"><button id="copy2">Copy ID</button><button id="leave">Leave server</button></div></div>
+<p id="netsay" role="status"></p><p class="note">Friends must be signed in to Claude and invited in the Share menu. The public link is not enough. You see each other when you are in the same place. Only play with people you know!</p></section></div>
+<div id="look" class="panel" hidden><section role="dialog" aria-label="My ninja"><header><h2>My ninja</h2><button id="lookdone" class="main">Done</button></header>
+<div id="lookcols"><div id="stage"><canvas id="mirror" width="340" height="420" aria-hidden="true"></canvas><button id="random">Surprise me</button></div>
+<div><div id="looktabs" class="tabs"></div><div id="choices"></div></div></div></section></div>
+<script src="js/config.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/loot.js"></script>
+<script src="js/level.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/elements.js"></script>
+<script src="js/cooldown.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/server.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/mochi.js"></script>
+<script src="js/monster.js"></script>
+<script src="js/oni.js"></script>
+<script src="js/timing.js"></script>
+<script src="js/pixels.js"></script>
+<script src="js/choices.js"></script>
+<script src="js/look.js"></script>
+<script src="js/friends.js"></script>
+<script src="js/online.js"></script>
+<script src="js/login.js"></script>
+<script src="js/players.js"></script>
+<script src="js/account.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/titles.js"></script>
+<script src="js/cuts.js"></script>
+<script src="js/world.js"></script>
+<script src="js/dojo.js"></script>
+<script src="js/dream.js"></script>
+<script src="js/forge.js"></script>
+<script src="js/game.js"></script>
+<script src="js/install.js"></script>
+</body></html>

@@ -1,0 +1,232 @@
+/* ============ THINGS THAT ARE FUN TO CHANGE ============ */
+const START={hp:40,mp:12,atk:9,def:3};          // the hero at level 1
+const PER_LEVEL={hp:8,mp:2,atk:2,def:1};        // gained on every level up
+const TRAINING=[                                 // three of these show up on each level up
+  {n:'Sharp edge',d:'+3 attack',k:'atk',v:3},{n:'Tough body',d:'+14 health',k:'hp',v:14},
+  {n:'Stone skin',d:'+3 defense',k:'def',v:3},{n:'Calm mind',d:'+6 chi',k:'mp',v:6}];
+const BIG_TRAINING={above:15,times:2};           // the cards give twice as much above level 15
+const JUTSU=[
+  {n:'Petal Blade',lv:1,mp:4,m:1.8,hits:1,d:'One strong cut',anim:'petal',element:'flower'},
+  {n:'Healing Breeze',lv:3,mp:6,heal:.45,d:'Get health back'},
+  {n:'Shadow Clones',lv:5,mp:9,m:.95,hits:3,d:'Three quick hits',anim:'clones'},
+  {n:'Wisteria Storm',lv:7,mp:15,m:3.6,hits:1,d:'A giant storm of cuts',anim:'storm',element:'flower'},
+  {n:'Frost Fang',lv:13,mp:18,m:2.3,hits:2,d:'Two icy cuts',anim:'frost',element:'ice'},
+  {n:'Dragon Flame',lv:19,mp:28,m:2.5,hits:3,d:'Three burning cuts',anim:'flame',element:'fire'},
+  {n:'Thunder Step',lv:30,mp:36,m:2.6,hits:4,d:'Four cuts as fast as lightning',anim:'bolt',element:'lightning'},
+  {n:'Phoenix Dance',lv:42,mp:48,m:2.8,hits:5,d:'Your strongest move',anim:'phoenix',element:'fire'}];
+// Rest after a skill, in turns: one for every step its strength reaches, so 3 is the most. Strength is power times hits; healing counts as heal times this number.
+const COOLDOWN={steps:[2,3.5,7],healing:10};
+// Multiplayer. A server ID is one of these words and four numbers.
+const SERVER_WORDS=['WOLF','FOX','KITE','ONI','YETI','LAVA','SNOW','MOCHI','NINJA','TIGER','PANDA','LOTUS','STORM','DRAGON','PETAL','KOI'];
+const NICKNAMES={first:['Brave','Sleepy','Sneaky','Speedy','Lucky','Fluffy','Mighty','Silent','Funny','Clever','Golden','Tiny','Frosty','Fiery','Happy','Wild'],
+  second:['Fox','Panda','Tiger','Otter','Owl','Dragon','Rabbit','Turtle','Falcon','Kitten','Badger','Crane','Wolf','Gecko','Penguin','Koala']};
+const GREETINGS=[{id:'hi',text:'Hi!'},{id:'help',text:'Help me fight!'},{id:'follow',text:'Follow me!'},{id:'wait',text:'Wait for me!'},{id:'nice',text:'Nice one!'},{id:'bye',text:'Bye bye!'}];
+const HELP={power:.5,reach:5,most:3};            // friends in battle. power: .5 is half your attack. reach: how close they must stand, in map squares
+const MAP_NAMES={town:'the wisteria village',dungeon:'the bamboo grove',village:'Snowbell Village',snow:'the Snowy Mountains',emberfall:'Emberfall Village',volcano:'the volcanoes',dojo:'a dojo',icedojo:'a dojo',firedojo:'a dojo'};
+// Special moves of the bosses. power: how hard each hit is (1 is a normal attack). speed: ms you have to react, bigger is easier.
+const BOSS_MOVES={
+  spin:{name:'Spinning Club',hint:'Block all three!',power:.5,speed:[950,790,640]},
+  freeze:{name:'Deep Freeze',hint:'Block, or you turn to ice!',power:.9,speed:850},
+  rain:{name:'Lava Rain',hint:'Get ready to dodge!',power:.3,speed:1150,waves:5}};
+// Side quests. kind: beat monsters, bring loot, or find something lost on a map. level: when the villager asks you.
+const QUESTS=[
+  {id:'kite',who:'kid',name:'Kenji',home:'town',title:'The lost kite',level:1,kind:'find',map:'dungeon',x:16.4,y:20.8,prize:{gold:40,rice:2},task:'Find the red kite in the bamboo grove',
+    ask:'My red kite flew away! It landed in the south of the bamboo grove. Can you get it back for me?',wait:'Did you see my kite? It is somewhere in the south of the grove.',found:"Kenji's kite! It is a little scratched, but it can still fly.",thanks:'MY KITE! You are the best ninja in the whole world!'},
+  {id:'cups',who:'tea',name:'Hana',home:'town',title:'Shell teacups',level:3,kind:'bring',target:'kappa',count:2,prize:{gold:60,tea:4},task:'Bring 2 kappa shells to Hana',
+    ask:'All my teacups broke! Kappa shells make wonderful cups. Could you bring me 2 of them?',wait:'I still need kappa shells for my cups.',thanks:'Oh, these are perfect! Here, the first tea is for you.'},
+  {id:'tools',who:'smith',name:'Tetsu the smith',home:'town',title:'The stolen hammers',level:5,kind:'beat',target:'ninja',count:2,prize:{gold:100,charm:'clover'},task:'Beat 2 Shadow Ninjas',
+    ask:'Shadow Ninjas stole my best hammers! Teach them a lesson. Beat 2 of them for me. If they are gone, rest at the tea house and they come back.',wait:'Those Shadow Ninjas are still laughing at me.',thanks:'Ha! They gave everything back and said sorry. This lucky clover is for you.'},
+  {id:'mitten',who:'pon',name:'Pon',home:'village',title:'One cold hand',level:10,kind:'find',map:'snow',x:20.4,y:22.2,prize:{gold:200,rice:3},task:'Find the red mitten in the Snowy Mountains',
+    ask:'I lost my red mitten, and now one hand is FREEZING! It must be in the south, where the wolves live.',wait:'Brrr. My mitten is in the south, near the Frost Wolves.',found:'A tiny red mitten! A wolf was using it as a pillow.',thanks:'My mitten! It smells like wolf now. I LOVE it!'},
+  {id:'bait',who:'fisher',name:'Taro the fisher',home:'village',title:'Fish love peaches',level:14,kind:'bring',target:'monkey',count:3,prize:{gold:300,tea:4},task:'Bring 3 frozen peaches to Taro',
+    ask:'The fish here only like frozen peaches. Snow Monkeys have lots! Could you bring me 3?',wait:'No peaches, no fish. No fish, sad Taro.',thanks:'Look, they are jumping already! Take this. You earned it.'},
+  {id:'howl',who:'guard',name:'Ren the guard',home:'village',title:'Too much howling',level:12,kind:'beat',target:'wolf',count:3,prize:{gold:350,charm:'flake'},task:'Beat 3 Frost Wolves',
+    ask:'The Frost Wolves howl all night, and nobody can sleep. Can you beat 3 of them? If they are gone, rest at the inn and they come back.',wait:'AWOOOO. That is all I hear. All night.',thanks:'So quiet... I slept like a rock! Please take this snowflake charm.'},
+  {id:'sparky',who:'hibi',name:'Hibi',home:'emberfall',title:'Baby Sparky',level:25,kind:'find',map:'volcano',x:18.8,y:26.2,prize:{gold:600,rice:4},task:'Find Sparky, the baby salamander, in the volcanoes',
+    ask:'Mister Toasty has a baby sister called Sparky, and she ran away! I think she went south, where the Magma Golems live.',wait:'Please find Sparky! She is in the south of the volcanoes, and she is very small.',found:'Sparky! She sneezes a tiny flame and climbs onto your shoulder.',thanks:'SPARKY! You are home! Mister Toasty is so happy he set my shoe on fire!'},
+  {id:'soup',who:'kaji',name:'Kaji the cook',home:'emberfall',title:'Lava claw soup',level:27,kind:'bring',target:'crab',count:3,prize:{gold:800,rice:3,tea:3},task:'Bring 3 lava claws to Kaji',
+    ask:'I want to cook the hottest soup in the world! I need 3 lava claws from the Lava Crabs.',wait:'The soup is waiting for lava claws. So is my tummy.',thanks:'Mmm! It burned a hole in my spoon. PERFECT soup!'},
+  {id:'gate',who:'rin',name:'Rin the guard',home:'emberfall',title:'Guard the gate',level:35,kind:'beat',target:'samurai',count:3,prize:{gold:1200,charm:'egg'},task:'Beat 3 Obsidian Samurai',
+    ask:'The Obsidian Samurai are planning to attack our gate. Beat 3 of them before they come! If they are gone, rest at the inn and they come back.',wait:'I can hear their armor clanking at night. Hurry!',thanks:'They ran away! You saved the village. We found this egg in the ashes. It is still warm!'}];
+// Elements. An attack does ELEMENT_BOOST times the damage to every element in its beats list
+const ELEMENT_BOOST=2;
+const ELEMENTS={
+  fire:{name:'Fire',color:'#ff7a2f',beats:['ice']},ice:{name:'Ice',color:'#6fc8ff',beats:['fire']},
+  lightning:{name:'Lightning',color:'#ffe14d',beats:['water']},flower:{name:'Flower',color:'#ff8fc0',beats:['shadow','water']},
+  water:{name:'Water',color:'#5f9bf0',beats:[]},shadow:{name:'Shadow',color:'#b48cf2',beats:[]}};
+const FOES={ // best: the level we tell players to fight a boss at. xp: what you learn from beating it. charge: how often (in turns) it winds up a heavy attack
+  lamp:{n:'Lantern Ghost',element:'fire',hp:30,atk:9,def:0,gold:15,xp:10,art:'lamp',say:'licks the air with a fiery tongue'},
+  umb:{n:'Umbrella Yokai',element:'shadow',hp:58,atk:12,def:2,gold:18,xp:16,art:'umb',say:'hops at you on one foot'},
+  kappa:{n:'Kappa',element:'water',hp:92,atk:16,def:5,gold:22,xp:24,art:'kappa',charge:4,say:'slaps with a wet claw'},
+  fox:{n:'Spirit Fox',element:'shadow',hp:115,atk:19,def:4,gold:26,xp:34,art:'fox',hits:2,say:'snaps twice'},
+  ninja:{n:'Shadow Ninja',element:'shadow',hp:155,atk:26,def:7,gold:30,xp:46,art:'ninja',charge:4,say:'strikes from the dark'},
+  storm:{n:'Storm Fox',element:'lightning',hp:180,atk:29,def:7,gold:34,xp:60,art:'fox',col:'#8fd3ff',hits:2,say:'crackles and bites'},
+  capt:{n:'Shadow Captain',element:'shadow',hp:225,atk:33,def:9,gold:45,xp:76,art:'ninja',col:'#8c2338',charge:3,say:'swings a long blade'},
+  oni:{n:'Kurogane the Oni',move:'spin',hp:520,atk:42,def:12,gold:200,xp:200,art:'oni',boss:1,charge:3,say:'swings his iron club',best:8,wins:'won',rage:'Kurogane roars! His skin burns red hot!'},
+  // the Snowy Mountains
+  hare:{n:'Ice Hare',element:'ice',hp:600,atk:60,def:12,gold:50,xp:260,art:'hare',hits:2,say:'kicks with both feet'},
+  daruma:{n:'Grumpy Snowman',element:'ice',hp:850,atk:70,def:16,gold:56,xp:320,art:'daruma',charge:4,say:'throws a giant snowball'},
+  wolf:{n:'Frost Wolf',element:'ice',hp:1000,atk:86,def:16,gold:64,xp:400,art:'wolf',hits:2,say:'bites with icy teeth'},
+  monkey:{n:'Snow Monkey',element:'ice',hp:1150,atk:104,def:18,gold:72,xp:480,art:'monkey',charge:4,say:'swings its long arms'},
+  lady:{n:'Snow Lady',element:'ice',hp:1600,atk:126,def:20,gold:84,xp:580,art:'lady',charge:3,say:'blows a freezing wind'},
+  golem:{n:'Ice Golem',element:'ice',hp:1650,atk:142,def:28,gold:100,xp:700,art:'golem',charge:3,say:'slams down its icy fists'},
+  yeti:{n:'Yeti',move:'freeze',element:'ice',hp:5500,atk:400,def:26,gold:800,xp:1500,art:'yeti',boss:1,charge:3,say:'pounds the ground',best:25,wins:'wonSnow',rage:'The yeti roars! A blizzard howls around it!'},
+  imp:{n:'Fire Imp',element:'fire',hp:4400,atk:470,def:26,gold:130,xp:1800,art:'imp',hits:2,say:'throws sparks'},
+  bat:{n:'Ash Bat',element:'fire',hp:5400,atk:530,def:28,gold:150,xp:2300,art:'bat',hits:2,say:'dives at you'},
+  crab:{n:'Lava Crab',element:'fire',hp:7800,atk:610,def:38,gold:170,xp:2900,art:'crab',charge:4,say:'snaps its burning claws'},
+  sala:{n:'Flame Salamander',element:'fire',hp:9500,atk:700,def:36,gold:190,xp:3500,art:'sala',charge:4,say:'breathes fire'},
+  samurai:{n:'Obsidian Samurai',element:'fire',hp:11800,atk:810,def:42,gold:220,xp:4200,art:'samurai',charge:3,say:'swings a black glass sword'},
+  magma:{n:'Magma Golem',element:'fire',hp:15200,atk:940,def:46,gold:250,xp:5000,art:'magma',charge:3,say:'smashes the ground'},
+  infernos:{n:'Infernos',move:'rain',element:'fire',hp:23000,atk:2600,def:50,gold:3000,xp:15000,art:'infernos',boss:1,charge:3,say:'throws a wave of lava',best:50,wins:'wonFire',rage:'Infernos explodes with rage! The whole volcano shakes!'}};
+// Where every monster lives: which one, then how far right and how far down on the map
+const SPAWNS={
+  dungeon:[['lamp',8.5,13],['umb',14.5,15],['kappa',11.5,5],['fox',11,22],['ninja',24,11.5],['storm',24,5],['capt',24.2,22.5],['oni',34.5,13]],
+  snow:[['hare',15,12.8],['hare',18.5,16.4],['daruma',15.5,4.5],['daruma',19.5,5.5],['wolf',14.5,23],['wolf',18.5,25.4],
+    ['monkey',27,12.4],['monkey',30,17],['lady',27,4.2],['lady',31,5],['golem',26.5,24],['golem',30.5,25.2],['yeti',40.5,14.5]],
+  volcano:[['imp',7.5,12.6],['imp',10.4,17.2],['bat',7,4.4],['bat',12,5.6],['crab',6.5,24],['crab',12,25.6],
+    ['sala',19.6,12],['sala',25,17.6],['samurai',20.5,3.6],['samurai',26.4,4.4],['magma',20.6,25],['magma',26.4,25.8],['infernos',40.5,14.5]]};
+const FIRST_ID={dungeon:0,snow:100,volcano:200};             // saves remember beaten monsters by number, so do not change these
+const SNOW_LEVEL=10;                             // the level that opens the snowy path
+// What each monster drops. sell: gold at the forge. luck: chance of its charm (.25 is 1 in 4, 1 is always)
+const DROPS={
+  lamp:{name:'Ghost ember',sell:3,charm:'ember',luck:.25},umb:{name:'Magic paper',sell:4,charm:'paper',luck:.25},
+  kappa:{name:'Kappa shell',sell:6,charm:'shell',luck:.25},fox:{name:'Spirit fur',sell:7,charm:'bell',luck:.25},
+  ninja:{name:'Smoke pellet',sell:9,charm:'mask',luck:.25},storm:{name:'Storm spark',sell:10,charm:'bolt',luck:.25},
+  capt:{name:'Captain badge',sell:14,charm:'crest',luck:.35},oni:{name:'Oni horn',sell:60,charm:'heart',luck:1},
+  hare:{name:'Snow fluff',sell:16,charm:'boots',luck:.25},daruma:{name:'Magic carrot',sell:18,charm:'wool',luck:.25},
+  wolf:{name:'Wolf fang',sell:21,charm:'fang',luck:.25},monkey:{name:'Frozen peach',sell:24,charm:'peach',luck:.25},
+  lady:{name:'Frozen tear',sell:28,charm:'mirror',luck:.3},golem:{name:'Ice shard',sell:34,charm:'core',luck:.3},
+  yeti:{name:'Yeti fur',sell:200,charm:'crown',luck:1},
+  imp:{name:'Imp tail',sell:44,charm:'spark',luck:.25},bat:{name:'Ash wing',sell:50,charm:'wing',luck:.25},
+  crab:{name:'Lava claw',sell:58,charm:'claw',luck:.25},sala:{name:'Fire scale',sell:66,charm:'scale',luck:.25},
+  samurai:{name:'Black glass',sell:76,charm:'shard',luck:.3},magma:{name:'Magma heart',sell:90,charm:'lavacore',luck:.3},
+  infernos:{name:'Eternal flame',sell:900,charm:'sun',luck:1}};
+const CHARMS={ // you can wear one at a time
+  ember:{name:'Ember charm',atk:3},paper:{name:'Paper charm',def:3},shell:{name:'Shell charm',maxhp:20},bell:{name:'Fox bell',maxmp:8},
+  mask:{name:'Shadow mask',def:5},bolt:{name:'Storm ring',atk:5},crest:{name:'Captain crest',atk:4,def:4},heart:{name:'Oni heart',atk:6,maxhp:30},
+  boots:{name:'Snow boots',def:8},wool:{name:'Warm scarf',maxhp:50},fang:{name:'Fang necklace',atk:10},peach:{name:'Peach charm',maxmp:20},
+  mirror:{name:'Ice mirror',def:12},core:{name:'Frozen core',atk:8,def:8},crown:{name:'Yeti crown',atk:14,def:8,maxhp:50},
+  snowbell:{name:'Snowbell charm',atk:6,def:6,maxhp:40},
+  spark:{name:'Spark charm',atk:18},wing:{name:'Bat wing charm',maxmp:45},claw:{name:'Claw charm',def:20},scale:{name:'Scale armor charm',maxhp:140},
+  shard:{name:'Black glass charm',atk:14,def:14},lavacore:{name:'Lava core',atk:18,def:12,maxhp:60},sun:{name:'Infernal crown',atk:30,def:20,maxhp:150},
+  clover:{name:'Lucky clover',atk:4,def:4,maxmp:15},flake:{name:'Snowflake charm',atk:10,def:10,maxhp:60},egg:{name:'Dragon egg',atk:24,def:16,maxhp:120},
+  phoenix:{name:'Phoenix charm',atk:14,def:14,maxhp:90}};
+const PHOENIX_PRICE=1200;                       // Kazan sells the Phoenix charm in Emberfall
+const SNOWBELL_PRICE=350;                       // Goro sells the Snowbell charm in the snow village
+const SWORDS=[{name:'Training blade',atk:0},{name:'Steel katana',atk:6},{name:'Moonlight katana',atk:13},{name:'Frost katana',atk:22},{name:'Dragon katana',atk:40}];
+const CLOAK={name:'Shadow cloak',def:5};
+// part: food heals at least this much of your full health or chi, so it stays useful at high levels
+const FOOD={rice:{name:'Rice ball',hp:50,part:.3},tea:{name:'Green tea',mp:15,part:.3}};
+// Timing. perfect: how close to the middle circle is perfect. outside and inside: how far the two green circles are from it.
+// Bigger numbers are easier. block: the same thing for blocking.
+const RING={perfect:.085,outside:.2,inside:.14,block:.22};
+const ATTACK_POWER=[0,1.25,1.6];                 // damage for a miss, a hit and a perfect hit
+// Attack animations. Each angle is one sword cut, so more angles means more slashes!
+const CUTS={
+  slash:{color:'#c8abf7',size:1,angles:[-.7]},
+  petal:{color:'#ff8fc0',size:1.5,angles:[-.5,.6]},
+  clones:{color:'#8f6bff',size:1.05,angles:[-.8,.7,.05,1.5]},
+  storm:{color:'#b48cf2',size:1.6,angles:[-.8,.7,0,1.4,-.4,.4,-1.2,1]},
+  frost:{color:'#6fc8ff',size:1.5,angles:[-.9,.9,0]},
+  flame:{color:'#ff7a2f',size:1.7,angles:[-.6,.5,1.3,-1.2,.1]},
+  bolt:{color:'#ffe14d',size:1.5,angles:[-1.1,.9,-.3]},
+  phoenix:{color:'#ff5a3c',size:1.9,angles:[-.7,.7,0,1.4,-1.3]},
+  miss:{color:'#8d89a6',size:.6,angles:[-.7]}};
+const PERFECT_CUT={color:'#ffd23f',size:1.6,angle:.15};
+// Shadow clones: where each one stands (home) and where it attacks from. x: 0 is you, 1 is the monster. y: up is below 0
+const CLONES=[{home:[-.19,-16],attack:[.74,10]},{home:[.2,-16],attack:[1.2,2]},{home:[.27,16],attack:[.96,-74]},{home:[.42,-2],attack:[.66,-34]}];
+const ONI_MODE={turns:5,attack:2};               // attack: 2 means double. You unlock it by beating the oni
+const FIRST_HIT={sneak:1.5,caught:.4};           // how hard the free first hit is, for you and for angry monsters
+const HERO_SPEED=4.4;                            // map squares per second
+// How monsters act. notice: how close you get before they see you. surprise: seconds they stare first.
+// giveUp: how far you must run. leash: how far from home they will chase you.
+const SENSES={notice:3.8,surprise:.55,giveUp:6,leash:6,calmSpeed:1,angrySpeed:2.5};
+// Mochi the cat. perfect: how much harder she scratches after your perfect press.
+// purrHeal: how much of your health a purr gives back. purrRest: turns before she can purr again.
+// training: how much stronger each of her own levels makes her (.3 is 30%). price: gold for the next level, times her level now.
+const MOCHI={maxLevel:20,training:.3,price:40,atk:2,perLevel:.5,perfect:1.5,purrLevel:4,purrHeal:.1,purrBelow:.5,purrRest:3};
+const FOOD_LUCK=.25;                             // chance that a monster also drops a rice ball or tea
+// How your ninja can look. The first choice in each list is what you start with. Add your own colors here!
+const LOOKS={
+  hair:{tab:'Hair',name:'Hair style',choices:[
+    {id:'spiky',name:'Spiky'}, {id:'short',name:'Short'}, {id:'long',name:'Long'},
+    {id:'ponytail',name:'Ponytail'}, {id:'pigtails',name:'Pigtails'}, {id:'bun',name:'Bun'},
+    {id:'bob',name:'Bob'}, {id:'curly',name:'Curly'}, {id:'mohawk',name:'Mohawk'}]},
+  hairColor:{tab:'Hair',name:'Hair color',choices:[
+    {id:'gold',name:'Gold',color:'#ffd23f'}, {id:'black',name:'Black',color:'#2b2536'}, {id:'brown',name:'Brown',color:'#7a4a2a'},
+    {id:'red',name:'Red',color:'#d8482f'}, {id:'orange',name:'Orange',color:'#ff9b3c'}, {id:'white',name:'White',color:'#ece8f6'},
+    {id:'pink',name:'Pink',color:'#ff8fc0'}, {id:'blue',name:'Blue',color:'#4a8fe8'}, {id:'green',name:'Green',color:'#4fb578'},
+    {id:'purple',name:'Purple',color:'#8d63cf'}]},
+  eyes:{tab:'Face',name:'Eye color',choices:[
+    {id:'green',name:'Green',color:'#1fa855'}, {id:'blue',name:'Blue',color:'#2f7fe0'}, {id:'brown',name:'Brown',color:'#8a5330'},
+    {id:'gray',name:'Gray',color:'#7d8799'}, {id:'purple',name:'Purple',color:'#8d4fd6'}, {id:'red',name:'Red',color:'#e0342f'},
+    {id:'gold',name:'Gold',color:'#e6a100'}, {id:'pink',name:'Pink',color:'#f05fa5'}]},
+  skin:{tab:'Face',name:'Skin color',choices:[
+    {id:'peach',name:'Peach',color:'#f3c9a0'}, {id:'fair',name:'Fair',color:'#ffe3cc'}, {id:'honey',name:'Honey',color:'#e3ac78'},
+    {id:'tan',name:'Tan',color:'#c98a5a'}, {id:'brown',name:'Brown',color:'#9a6240'}, {id:'deep',name:'Deep',color:'#6b4230'}]},
+  outfit:{tab:'Outfit',name:'Outfit color',choices:[
+    {id:'blue',name:'Blue',color:'#33407f'}, {id:'black',name:'Black',color:'#2d2a3a'}, {id:'red',name:'Red',color:'#b3322b'},
+    {id:'green',name:'Green',color:'#2f7a4f'}, {id:'purple',name:'Purple',color:'#6a3fa0'}, {id:'orange',name:'Orange',color:'#d9702a'},
+    {id:'teal',name:'Teal',color:'#2a7f8a'}, {id:'pink',name:'Pink',color:'#d9628f'}, {id:'white',name:'White',color:'#dcd8ea'}]},
+  band:{tab:'Outfit',name:'Headband and belt',choices:[
+    {id:'purple',name:'Purple',color:'#b48cf2'}, {id:'red',name:'Red',color:'#e8452f'}, {id:'blue',name:'Blue',color:'#4a9fe8'},
+    {id:'green',name:'Green',color:'#5fc07a'}, {id:'gold',name:'Gold',color:'#ffc94a'}, {id:'black',name:'Black',color:'#2b2536'},
+    {id:'white',name:'White',color:'#f4f0fa'}, {id:'none',name:'No headband',color:''}]},
+  extra:{tab:'Extras',name:'Extra',choices:[
+    {id:'none',name:'Nothing'}, {id:'mask',name:'Ninja mask'}, {id:'glasses',name:'Glasses'},
+    {id:'scarf',name:'Red scarf'}, {id:'flower',name:'Flower'}, {id:'ears',name:'Cat ears'},
+    {id:'patch',name:'Eye patch'}, {id:'whiskers',name:'Whiskers'}, {id:'hat',name:'Straw hat'}]},
+};
+// Katana upgrades at Tetsu's forge, one after the other. needs is how much of each monster's loot it takes.
+const UPGRADES=[
+  {atk:2,gold:20,needs:{lamp:2,umb:2}},{atk:2,gold:40,needs:{kappa:2,fox:2}},{atk:3,gold:80,needs:{ninja:2,storm:2}},{atk:3,gold:120,needs:{capt:2,storm:2}},
+  {atk:4,gold:200,needs:{hare:3,daruma:3}},{atk:5,gold:300,needs:{wolf:5,monkey:3}},{atk:6,gold:400,needs:{lady:3,monkey:3}},{atk:8,gold:500,needs:{golem:4,lady:4}},
+  {atk:9,gold:700,needs:{imp:3,bat:3}},{atk:10,gold:900,needs:{crab:4,sala:3}},{atk:12,gold:1200,needs:{samurai:4,sala:4}},{atk:15,gold:1500,needs:{magma:5,samurai:4}}];
+const BLADE_COLORS=[{from:0,color:''},{from:3,color:'#7fd0ff'},{from:6,color:'#c08bff'},{from:8,color:'#ffb52e'},{from:12,color:'#ff4a3c'}]; // how the blade glows
+// The dojos. A set is 5 repeats and gives 2.5%. 10 sets is 25%, the most you can get for each stat in each village.
+const DOJO={reps:5,perSet:2.5,maxSets:10};
+const DRILLS={
+  atk:{name:'Strength training',word:'Attack',how:'Slash the dummy 5 times! Stop the ring between the green circles.'},
+  def:{name:'Defense training',word:'Defense',how:'Block 5 wooden balls! Stop the ring on the white circle.'},
+  maxmp:{name:'Chi training',word:'Chi',how:'Breathe slowly, 5 times. Stop the ring between the green circles.'},
+  maxhp:{name:'Health training',word:'Health',how:'Lift the boulder 5 times! Press Space or tap as fast as you can.'}};
+// Boss rematches in your mind. The bosses grow with your level and your dojo training. xp is the part of the real XP you get.
+const DREAM={perLevel:{oni:{hp:.4,atk:.4},yeti:{hp:.05,atk:.05},infernos:{hp:.03,atk:.03}},perTraining:{hp:1.2,atk:1.6},xp:.3,
+  expects:{oni:0,yeti:0,infernos:.4}};          // how much training the real boss is already made for
+// Settings. start is what you get the first time you play. value is the number the game uses.
+const SETTINGS={
+  difficulty:{tab:'Game',name:'Difficulty: how hard monsters hit',start:'normal',choices:[{id:'easy',name:'Easy',value:.7},{id:'normal',name:'Normal',value:1},{id:'hard',name:'Hard',value:1.35}]},
+  timing:{tab:'Game',name:'Ring speed in battles',start:'normal',choices:[{id:'relaxed',name:'Relaxed',value:1.4},{id:'normal',name:'Normal',value:1},{id:'fast',name:'Ninja fast',value:.75}]},
+  text:{tab:'Game',name:'Text size',start:'normal',choices:[{id:'normal',name:'Normal',value:'normal'},{id:'big',name:'Big',value:'big'}]},
+  music:{tab:'Sound',name:'Music',start:'normal',choices:[{id:'off',name:'Off',value:0},{id:'quiet',name:'Quiet',value:.45},{id:'normal',name:'Normal',value:1},{id:'loud',name:'Loud',value:1.8}]},
+  sounds:{tab:'Sound',name:'Sound effects',start:'normal',choices:[{id:'off',name:'Off',value:0},{id:'quiet',name:'Quiet',value:.45},{id:'normal',name:'Normal',value:1},{id:'loud',name:'Loud',value:1.6}]},
+  graphics:{tab:'Screen',name:'Graphics',start:'pixel',choices:[{id:'pixel',name:'Pixel art',value:2/3},{id:'chunky',name:'Big pixels',value:1/2},{id:'smooth',name:'Smooth',value:0}]},
+  shake:{tab:'Screen',name:'Screen shake',start:'on',choices:[{id:'on',name:'On',value:1},{id:'off',name:'Off',value:0}]},
+  weather:{tab:'Screen',name:'Falling petals and snow',start:'lots',choices:[{id:'lots',name:'Lots',value:1},{id:'some',name:'A little',value:.35},{id:'off',name:'Off',value:0}]},
+  tag:{tab:'Screen',name:'Show your title over your head',start:'on',choices:[{id:'on',name:'On',value:1},{id:'off',name:'Off',value:0}]}};
+// Titles you can earn. done says when you get it, and hero is your save. Make up your own!
+const TITLES=[
+  {id:'young',name:'Young Ninja',how:'You start with this one',done:()=>true},
+  {id:'cat',name:'Friend of Cats',how:'Get Mochi on your team',done:hero=>hero.mochi},
+  {id:'light',name:'Bringer of Light',how:'Light all 3 stone lanterns',done:hero=>hero.lit.length>=3},
+  {id:'oni',name:'Oni Slayer',how:'Beat Kurogane the Oni',done:hero=>hero.won},
+  {id:'snow',name:'Snow Walker',how:'Reach the Snowy Mountains',done:hero=>hero.seenSnow},
+  {id:'king',name:'King of the Snowy Mountains',how:'Beat the Yeti',done:hero=>hero.wonSnow},
+  {id:'queen',name:'Queen of the Snowy Mountains',how:'Beat the Yeti',done:hero=>hero.wonSnow},
+  {id:'perfect',name:'Perfect Blade',how:'Get 100 perfect presses',done:hero=>hero.perf>=100},
+  {id:'rich',name:'Golden Ninja',how:'Have 1000 gold at once',done:hero=>hero.gold>=1000},
+  {id:'chest',name:'Treasure Hunter',how:'Open 8 treasure chests',done:hero=>hero.open.length>=8},
+  {id:'charm',name:'Charm Master',how:'Collect 8 charms',done:hero=>hero.charms.length>=8},
+  {id:'loot',name:'Monster Expert',how:'Find every kind of monster loot',done:hero=>Object.keys(DROPS).every(id=>id in hero.loot)},
+  {id:'fire',name:'Lava Walker',how:'Reach the volcanoes',done:hero=>hero.seenFire},
+  {id:'flame',name:'Flame Lord',how:'Beat Infernos',done:hero=>hero.wonFire},
+  {id:'phoenix',name:'Rising Phoenix',how:'Beat Infernos',done:hero=>hero.wonFire},
+  {id:'helper',name:'Village Hero',how:'Finish every side quest',done:hero=>QUESTS.every(q=>hero.quests[q.id]?.done)},
+  {id:'legend',name:'Living Legend',how:'Reach level 30',done:hero=>hero.lv>=30}];
+/* ======================================================= */
+
+/* The usernames and passwords for the Account button. Everyone can read this file, so never use a real password here. */
+const LOGINS = [
+  { name: 'ninja', password: 'wisteria' },
+  { name: 'daniel', password: 'yoyo' },
+];
