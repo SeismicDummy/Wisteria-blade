@@ -983,6 +983,9 @@ function useNinja(entry){if(!entry)return;try{localStorage.setItem(own(KEY),JSON
 /* yes or no, remembered on this computer. online: the player pressed "Also save online" */
 const flag=key=>{let on=(()=>{try{return localStorage.getItem(key)=='yes'}catch{return false}})();return{get on(){return on},set on(yes){on=yes;try{yes?localStorage.setItem(key,'yes'):localStorage.removeItem(key)}catch{}}}};
 const login=flag('wisteria-blade-login'),online=flag('wisteria-blade-online');
+/* the name you logged in with. The logins in config.js share the guest ninja, so for them player stays '' */
+const NAME_KEY='wisteria-blade-name';const loginName=()=>{try{return player||localStorage.getItem(NAME_KEY)||''}catch{return player}};
+const logIn=(name,own)=>{login.on=true;try{localStorage.setItem(NAME_KEY,name)}catch{}playAs(own?name:'')},logOut=()=>{login.on=online.on=false;try{localStorage.removeItem(NAME_KEY)}catch{}playAs('')};
 const PLAYERS_KEY='wisteria-blade-players';let accountView='login',sureOf='';   // 'login', 'new', 'card' or 'move'
 const loadPlayers=()=>{try{return Players.read(JSON.parse(localStorage.getItem(PLAYERS_KEY)))}catch{return[]}};
 const showAccount=view=>{accountView=view;drawAccount();focusAccount()};
@@ -990,7 +993,7 @@ const showAccount=view=>{accountView=view;drawAccount();focusAccount()};
 const playAs=name=>{player=name;try{name?localStorage.setItem(PLAYER_KEY,name):localStorage.removeItem(PLAYER_KEY)}catch{}setLook(Look.clean(loadLook()));mainMenu(load())};
 async function createAccount(){const players=loadPlayers(),name=$('newname').value,wrong=Players.problem(name,players);if(wrong){$('accsay').textContent=wrong;$('newname').focus();return}
   $('create').disabled=true;try{const password=Players.newPassword(),made=await Players.create(name,password);localStorage.setItem(PLAYERS_KEY,JSON.stringify([...players,made]));
-    $('cardname').textContent=made.name;$('cardpass').textContent=password;$('newname').value='';login.on=true;playAs(made.name);SFX.level();showAccount('card')}
+    $('cardname').textContent=made.name;$('cardpass').textContent=password;$('newname').value='';logIn(made.name,true);SFX.level();showAccount('card')}
   catch{$('accsay').textContent='This browser cannot save new accounts.'}finally{$('create').disabled=false}}
 /* ninja codes: move your ninja, and the account it belongs to */
 const ninjaCode=()=>{const here=ninjaHere();return here?Transfer.pack({...here,player:loadPlayers().find(p=>p.name==player)}):''};
@@ -1002,11 +1005,12 @@ function useCode(){const code=$('code').value,got=Transfer.unpack(code),tell=tex
   if(got.player&&(same?same.hash!=got.player.hash:Players.problem(name,[])))return tell(`Another account here is already called ${name}, so this one cannot move in.`);
   const before=player;player=name;const old=load();player=before;
   if(old&&sureOf!=code){sureOf=code;return tell(`This replaces the ninja that is here: ${Account.describe({save:old})}. Press the button again if you are sure.`)}
-  if(got.player){try{if(!same)localStorage.setItem(PLAYERS_KEY,JSON.stringify([...players,got.player]))}catch{return tell('This browser cannot save accounts.')}login.on=true;playAs(name)}
+  if(got.player){try{if(!same)localStorage.setItem(PLAYERS_KEY,JSON.stringify([...players,got.player]))}catch{return tell('This browser cannot save accounts.')}logIn(name,true)}
   useNinja(got);if(!player)Cloud.played();sureOf='';$('code').value='';SFX.level();showAccount('login');tell(`Welcome back! ${Account.describe(got)}.`)}
 function drawAccount(){const{state,problem,waiting}=Cloud.status(),here=ninjaHere(),choosing=login.on&&state=='choose';
-  $('accsmall').textContent=!login.on?'Not logged in':{working:'One moment...',choose:'Choose your ninja',stopped:'Needs your help'}[state]||'Logged in';
-  const card=login.on&&accountView=='card',names=loadPlayers().map(p=>p.name);const moving=accountView=='move';$('accout').hidden=login.on||accountView!='login';$('accnew').hidden=login.on||accountView!='new';$('acccard').hidden=!card;$('accin').hidden=!login.on||choosing||card||moving;$('accmove').hidden=!moving;$('accshare').hidden=accountView!='login'||choosing;$('names').hidden=!names.length;$('names').textContent='Players on this computer: '+names.join(', ');$('acchi').textContent=player?`Hi, ${player}!`:'You are logged in!';$('accask').hidden=!choosing;$('savenow').disabled=state=='working';
+  const name=loginName();$('acchi').textContent=name?`Hi, ${name}! You are logged in.`:'You are logged in!';$('accguest').textContent=here?`You are playing as a guest. Your ninja (${Account.describe(here)}) is saved in this browser, even without logging in.`:'You are playing as a guest. Your ninja will be saved in this browser, even without logging in.';
+  $('accsmall').textContent=!login.on?'Playing as guest':{working:'One moment...',choose:'Choose your ninja',stopped:'Needs your help'}[state]||(name?`Logged in as ${name}`:'Logged in');
+  const card=login.on&&accountView=='card',names=loadPlayers().map(p=>p.name);const moving=accountView=='move';$('accout').hidden=login.on||accountView!='login';$('accnew').hidden=login.on||accountView!='new';$('acccard').hidden=!card;$('accin').hidden=!login.on||choosing||card||moving;$('accmove').hidden=!moving;$('accshare').hidden=accountView!='login'||choosing;$('names').hidden=!names.length;$('names').textContent='Players on this computer: '+names.join(', ');$('accask').hidden=!choosing;$('savenow').disabled=state=='working';
   if(login.on){$('accface').replaceChildren(headshot(look));$('accnote').textContent=here?Account.describe(here):'You have no ninja yet. Start a new game!';$('goonline').hidden=state=='in'||!!player;$('goonline').disabled=state=='working';$('goonline').textContent=state=='stopped'?'Connect again':'Also save online';
     $('accwhere').textContent=state=='in'?'Your ninja is saved on this computer and online.':state=='alone'?'Saving online needs a Claude account. Your ninja is still saved on this computer.':'Your ninja is saved on this computer.'}
   if(choosing){$('herenote').textContent=here?Account.describe(here):'';$('therenote').textContent=Account.describe(waiting)}
@@ -1016,13 +1020,14 @@ const focusAccount=()=>{if(menuEl==$('account'))$(accountView=='move'?'code':!lo
 async function goOnlineSave(){const entry=await Cloud.login(ninjaHere());if(mode=='title')useNinja(entry);else if(entry)Cloud.skip();else if(Cloud.status().state=='choose')toast('You have two different ninjas. Go to the main menu and pick one in Account.');online.on=Cloud.status().state!='alone';drawAccount();focusAccount()}
 function accountScreen(){const el=$('account');drawAccount();closePanel=()=>{closePanel=menuEl=null;el.hidden=true;accountView='login';sureOf=$('code').value='';$('cardpass').textContent='';$('acc').focus()};el.hidden=false;menuEl=el;focusAccount()}
 $('acc').onclick=()=>{wake();SFX.ok();accountScreen()};$('accdone').onclick=()=>{SFX.ok();closePanel()};$('accout').onsubmit=async e=>{e.preventDefault();wake();const name=$('user').value,password=$('pass').value,shared=Login.check(name,password);$('pass').value='';$('login').disabled=true;
-  const mine=shared?'':await Players.check(loadPlayers(),name,password).catch(()=>'');$('login').disabled=false;if(!shared&&!mine){$('accsay').textContent='That username or password is not right. Try again!';$('pass').focus();return}login.on=true;playAs(mine);SFX.level();drawAccount();focusAccount()};
+  const mine=shared?'':await Players.check(loadPlayers(),name,password).catch(()=>'');$('login').disabled=false;if(!shared&&!mine){$('accsay').textContent='That username or password is not right. Try again!';$('pass').focus();return}logIn(mine||Players.tidy(name),!!mine);SFX.level();drawAccount();focusAccount();
+  if(shared&&ninjaHere())$('accsay').textContent='This is the same ninja you had as a guest, so nothing is lost and nothing changes.'};
 $('savenow').onclick=async()=>{await saveNow();const{state,problem}=Cloud.status();if(state!='in'||!problem){SFX.heal();$('accsay').textContent='Saved!'}};$('goonline').onclick=()=>{wake();goOnlineSave()};
 $('signup').onclick=()=>{SFX.ok();showAccount('new')};$('newback').onclick=()=>{SFX.ok();showAccount('login')};$('accnew').onsubmit=e=>{e.preventDefault();wake();createAccount()};
 $('copycode').onclick=()=>{SFX.ok();copyCode()};$('havecode').onclick=()=>{SFX.ok();showAccount('move')};$('moveback').onclick=()=>{SFX.ok();sureOf=$('code').value='';showAccount('login')};$('accmove').onsubmit=e=>{e.preventDefault();wake();useCode()};
 $('cardok').onclick=()=>{SFX.ok();$('cardpass').textContent='';showAccount('login')};
 $('cardcopy').onclick=async()=>{try{await navigator.clipboard.writeText(`Wisteria Blade\nUsername: ${$('cardname').textContent}\nPassword: ${$('cardpass').textContent}`);$('accsay').textContent='Copied! Now paste it into your notes.'}catch{$('accsay').textContent='Copying did not work here. Write it down instead!'}};
-$('logout').onclick=async()=>{await saveNow();login.on=online.on=false;playAs('');Cloud.logout();$('accsay').textContent='You are logged out. Your ninja is still on this computer.';$('user').focus()};
+$('logout').onclick=async()=>{await saveNow();logOut();Cloud.logout();$('accsay').textContent='You are logged out. Your ninja is still on this computer.';$('user').focus()};
 for(const which of['here','there'])$('keep'+which).onclick=async()=>{useNinja(await Cloud.choose(which,ninjaHere()));drawAccount();focusAccount()};
 Cloud.start({saved:(()=>{try{return JSON.parse(localStorage.getItem(ACCOUNT_KEY))}catch{return null}})(),onKeep:mark=>{try{localStorage.setItem(ACCOUNT_KEY,JSON.stringify(mark))}catch{}},onChange:drawAccount});
 
