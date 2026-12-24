@@ -11,12 +11,14 @@ const Transfer = (() => {
     return true;
   };
 
-  /* Returns { save, look, player }, or null if it is not a whole code. */
+  const tidy = code => String(code).replace(/\s/g, '');
+  const open = code => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(tidy(code).slice(START.length)), c => c.charCodeAt(0))));
+
+  /* Returns { save, look, player }, or null if the code cannot be used. */
   const unpack = code => {
     try {
-      const text = String(code).replace(/\s/g, '');
-      if (!text.startsWith(START)) return null;
-      const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.slice(START.length)), c => c.charCodeAt(0))));
+      if (!tidy(code).startsWith(START)) return null;
+      const data = open(code);
       const entry = Account.read({ ...data, at: 'code' }), [player = null] = Players.read([data.player]);
       if (!entry || !simple(data.save) || !Number.isFinite(entry.save.gold) || (data.player && !player)) return null;
       return { save: entry.save, look: entry.look, player };
@@ -25,5 +27,17 @@ const Transfer = (() => {
     }
   };
 
-  return { pack, unpack };
+  /* Why a code cannot be used: 'start' or 'end' is missing, this game is 'older' than the ninja, it is 'broken', or '' when it is fine. */
+  const problem = code => {
+    if (unpack(code)) return '';
+    if (!tidy(code).startsWith(START)) return 'start';
+    try {
+      const map = open(code).save?.map;
+      return typeof map === 'string' && !Object.hasOwn(MAP_NAMES, map) ? 'older' : 'broken';
+    } catch {
+      return 'end';
+    }
+  };
+
+  return { pack, unpack, problem };
 })();

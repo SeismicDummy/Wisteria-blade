@@ -1214,7 +1214,9 @@ const ninjaCode=()=>{const here=ninjaHere();return here?Transfer.pack({...here,p
 async function copyCode(){const code=ninjaCode();if(!code){$('accsay').textContent='You have no ninja yet. Start a new game first!';return}
   try{await navigator.clipboard.writeText(code);$('accsay').textContent='Copied! Now open the game on the other website and press "I have a code" in Account.'}
   catch{showAccount('move');$('code').value=code;$('code').select();$('accsay').textContent='Copying did not work here. This is your code: copy it yourself.'}}
-function useCode(){const code=$('code').value,got=Transfer.unpack(code),tell=text=>{$('accsay').textContent=text};if(!got)return tell('That is not a whole ninja code. Copy it again and paste all of it.');
+const CODE_HELP={start:'That is not a ninja code. A ninja code starts with NINJA1. Press "Copy my ninja code" in the other game, and paste it here.',end:'The end of this code is missing. Copy it again and paste all of it.',
+  older:'Your ninja is in a place that this game does not know yet, because this is an older version. Update this website first, reload the page, and try again.',broken:'This code is damaged. Press "Copy my ninja code" in the other game and try again.'};
+function useCode(){const code=$('code').value,got=Transfer.unpack(code),tell=text=>{$('accsay').textContent=text};if(!got)return tell(CODE_HELP[Transfer.problem(code)]);
   const players=loadPlayers(),name=got.player?got.player.name:player,same=players.find(p=>p.name==name);
   if(got.player&&(same?same.hash!=got.player.hash:Players.problem(name,[])))return tell(`Another account here is already called ${name}, so this one cannot move in.`);
   const before=player;player=name;const old=load();player=before;
