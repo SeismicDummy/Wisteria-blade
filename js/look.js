@@ -10,7 +10,7 @@ const Look = (() => {
     const color = part => find(part, look[part]).color;
     return {
       style: look.hair, hair: color('hairColor'), eye: color('eyes'), skin: color('skin'), robe: color('outfit'),
-      band: color('band'), sash: color('band') || '#e6e2f2', extra: look.extra, bigEyes: 1, blade: 1,
+      band: color('band'), sash: color('band') || '#e6e2f2', extra: look.extra, face: look.face, bigEyes: 1, blade: 1,
     };
   };
 

@@ -38,7 +38,8 @@ const solid=(c,box,draw,shadow,still)=>detail&&c===X?block(draw,box,shadow,still
 /* words are drawn on a sharp layer above the pixels */
 const ink=(text,x,y,{size,color,edge=4,alpha=1,font='"Zen Maru Gothic",sans-serif'})=>{const m=X.getTransform(),k=m.a/dpr*inkScale;Y.setTransform(1,0,0,1,m.e/dpr*inkScale+x*k,m.f/dpr*inkScale+y*k);Y.scale(k,k);Y.globalAlpha=alpha;Y.font=`700 ${size}px ${detail?'"Pixelify Sans",':''}${font}`;Y.textAlign='center';Y.lineJoin='round';if(edge){Y.lineWidth=edge;Y.strokeStyle='#1b1430';Y.strokeText(text,0,0)}Y.fillStyle=color;Y.fillText(text,0,0)};
 
-/* hair styles. top goes around the head. hang falls behind the body, and w makes it sway */
+/* hair styles. top goes around the head. hang falls behind the body, and w makes it sway. front goes over the face */
+const plait=(c,o,n)=>{for(let i=0;i<n;i++){E(c,o.hair,(i%2?1.4:-1.4),i*6,4.6-i*.25,4);E(c,'#0002',(i%2?2.6:-.2),i*6+1.500,2.4,2)}E(c,o.sash,0,n*6-2,3.2);P(c,o.hair,`M-3 ${n*6} L0 ${n*6+8} L3 ${n*6}Z`)};
 const HAIR={
   spiky:{top:(c,o)=>P(c,o.hair,'M-15 -36 L-24 -42 L-17 -47 L-23 -57 L-12 -56 L-11 -67 L-2 -59 L6 -69 L9 -58 L20 -61 L17 -49 L24 -44 L15 -36Z')},
   short:{top:(c,o)=>P(c,o.hair,'M-16 -36 Q-20 -60 -4 -61 L2 -65 L5 -60 Q20 -58 16 -36Z')},
@@ -48,7 +49,35 @@ const HAIR={
   bun:{top(c,o){E(c,o.hair,0,-61,7.5);E(c,'#0002',2,-60,5)}},
   bob:{top:(c,o)=>P(c,o.hair,'M-18 -28 Q-22 -60 0 -60 Q22 -60 18 -28 Q14 -25 9 -28 L-9 -28 Q-14 -25 -18 -28Z')},
   curly:{top(c,o){for(let i=0;i<9;i++){const a=Math.PI*(.95+i*1.1/8);E(c,o.hair,Math.cos(a)*16,-44+Math.sin(a)*15,7.5)}}},
-  mohawk:{top:(c,o)=>P(c,o.hair,'M-6 -50 L-9 -66 L-4 -64 L-3 -76 L2 -69 L7 -75 L7 -63 L11 -64 L7 -50Z')}};
+  mohawk:{top:(c,o)=>P(c,o.hair,'M-6 -50 L-9 -66 L-4 -64 L-3 -76 L2 -69 L7 -75 L7 -63 L11 -64 L7 -50Z')},
+  messy:{top:(c,o)=>P(c,o.hair,'M-15 -32 L-23 -33 L-19 -40 L-27 -45 L-19 -50 L-22 -60 L-12 -57 L-8 -67 L-1 -59 L8 -67 L10 -58 L21 -61 L18 -51 L27 -48 L20 -41 L24 -34 L15 -32Z')},
+  sweep:{top:(c,o)=>P(c,o.hair,'M-17 -34 Q-21 -60 2 -62 Q24 -61 20 -36 L16 -34Z'),front:(c,o)=>{P(c,o.hair,'M-14 -46 Q-8 -59 6 -57 Q18 -53 15 -30 Q10 -32 9.500 -39 Q8 -45 -2 -47 Q-9 -48 -14 -46Z');P(c,'#0002','M15 -46 Q17 -38 15 -30 Q12 -32 12 -40Z')}},
+  wolf:{hang:(c,o)=>P(c,o.hair,'M-16 -46 L-24 -22 L-16 -26 L-13 -13 L-6 -22 L0 -11 L6 -22 L13 -13 L16 -26 L24 -22 L16 -46Z'),top:(c,o)=>P(c,o.hair,'M-16 -34 L-23 -38 L-18 -46 L-20 -58 L-9 -57 L-3 -65 L4 -58 L14 -63 L16 -51 L22 -39 L16 -34Z')},
+  flame:{top(c,o){P(c,o.hair,'M-16 -38 Q-25 -50 -17 -64 Q-14 -57 -10 -58 Q-13 -72 1 -84 Q0 -73 6 -68 Q10 -71 10 -78 Q20 -66 17 -54 Q20 -56 22 -60 Q25 -46 16 -38Z');P(c,'#ffffff3a','M-5 -58 Q-6 -68 0 -75 Q0 -67 5 -60Z')}},
+  wavy:{hang(c,o){P(c,o.hair,'M-16 -46 Q-27 -38 -20 -30 Q-28 -21 -20 -14 Q-22 -6 -14 -4 Q-8 -9 0 -5 Q8 -9 14 -4 Q22 -6 20 -14 Q28 -21 20 -30 Q27 -38 16 -46Z');P(c,'#0002','M8 -46 Q17 -36 10 -28 Q18 -20 11 -6 L14 -4 Q22 -6 20 -14 Q28 -21 20 -30 Q27 -38 16 -46Z')},top:(c,o)=>P(c,o.hair,'M-18 -32 Q-23 -48 -14 -56 Q-8 -64 0 -60 Q8 -64 14 -56 Q23 -48 18 -32Z')},
+  braid:{hang(c,o,w){c.translate(15,-42);c.rotate(-.12-w*.02);plait(c,o,6)},top:(c,o)=>P(c,o.hair,'M-16 -36 Q-20 -60 0 -60 Q20 -60 17 -36Z')},
+  braids:{hang(c,o,w){for(const s of[-1,1]){c.save();c.translate(s*17,-38);c.rotate(-s*.1+w*.015);plait(c,o,4);c.restore()}},top:(c,o)=>P(c,o.hair,'M-18 -34 Q-19 -60 0 -60 Q19 -60 18 -34Z')},
+  buns:{top(c,o){for(const s of[-1,1]){E(c,o.hair,s*13,-59,8);E(c,'#0002',s*13+2,-58,5);E(c,o.sash,s*10,-54,3.2)}}},
+  topknot:{top(c,o){P(c,o.hair,'M-3 -58 Q-14 -66 -9 -75 Q-3 -70 0 -78 Q4 -70 10 -74 Q13 -65 3 -58Z');RR(c,o.sash,-5,-62,10,5,2)}},
+  afro:{top(c,o){for(let i=0;i<12;i++){const a=i*TAU/12;if(Math.sin(a)<.6)E(c,o.hair,Math.cos(a)*18,-49+Math.sin(a)*16,9)}E(c,o.hair,0,-51,21,18);E(c,'#ffffff1f',-7,-60,7,5)}},
+  buzz:{front:(c,o)=>L(c,'#0003',1.500,'M-9 -51 L-7 -53 M-2 -54 L0 -56 M6 -53 L8 -55')}};
+/* face expressions. eyes is how the eyes look (left and right), the rest is lines around x=0 */
+const FACES={
+  calm:{},smile:{mouth:c=>L(c,'#5a2430',1.800,'M-3.800 -33 Q0 -30 3.800 -33')},
+  laugh:{eyes:['joy','joy'],mouth(c){P(c,'#6b1f2c','M-5 -34 L5 -34 Q4.500 -28.500 0 -28.500 Q-4.500 -28.500 -5 -34Z');RR(c,'#fff',-4,-34,8,1.600);E(c,'#ff8a94',0,-30,2.200,1.200)}},
+  happy:{eyes:['joy','joy'],mouth:c=>L(c,'#5a2430',1.800,'M-3.800 -33 Q0 -30 3.800 -33'),cheeks:'#ff7d8e99'},
+  wink:{eyes:['open','joy'],mouth(c){L(c,'#5a2430',1.800,'M-3.800 -33 Q0 -30 3.800 -33.500')}},
+  smirk:{mouth:c=>L(c,'#5a2430',1.800,'M-3 -31.800 Q2 -31 5 -34.500'),brows:'M-9.500 -46.500 L-2 -46 M2 -46.500 Q6 -50 9.500 -47.500'},
+  angry:{mouth:c=>L(c,'#5a2430',1.900,'M-4 -31 Q0 -34 4 -31'),brows:'M-10 -48 L-1.500 -43.800 M10 -48 L1.500 -43.800'},
+  sad:{mouth:c=>L(c,'#5a2430',1.800,'M-3.500 -30.800 Q0 -33.800 3.500 -30.800'),brows:'M-9.500 -44.800 L-3 -48 M9.500 -44.800 L3 -48',tear:1},
+  surprised:{eyes:['wide','wide'],mouth(c){E(c,'#6b1f2c',0,-31.500,2.400,2.900)},brows:'M-8.500 -48.500 Q-5 -51 -2 -48.500 M8.500 -48.500 Q5 -51 2 -48.500'},
+  sleepy:{eyes:['half','half'],mouth(c){E(c,'#6b1f2c',0,-32,1.800,1.500)}},
+  silly:{eyes:['open','joy'],mouth(c){L(c,'#5a2430',1.800,'M-4.500 -33.500 Q0 -31 4.500 -33.500');P(c,'#ff6f80','M-.500 -32.500 L4 -32.800 Q4.500 -27.500 2 -27.500 Q-.500 -27.500 -.500 -32.500Z')}},
+  fangs:{mouth(c){P(c,'#6b1f2c','M-5.500 -34 Q0 -32.500 5.500 -34 Q4.500 -29 0 -29 Q-4.500 -29 -5.500 -34Z');P(c,'#fff','M-4.500 -34 L-3 -30.500 L-1.800 -33.300Z M4.500 -34 L3 -30.500 L1.800 -33.300Z')},brows:'M-9.500 -47.500 L-2 -45 M9.500 -47.500 L2 -45'}};
+const drawEye=(c,o,x,fx,col,kind)=>{if(kind=='joy')return L(c,'#22183b',2.200,`M${x-3.500} -38.500 Q${x} -44 ${x+3.500} -38.500`);const k=kind=='wide'?1.180:1;
+  E(c,'#fff',x,-40,3.8*k,4.6*k);E(c,col,x+fx*.15,-40,kind=='wide'?2.300:2.9,kind=='wide'?3.100:4);E(c,'#120c22',x+fx*.15,-39.6,1.2,2);E(c,'#fff',x-1,-42,1);
+  if(kind=='half'){P(c,o.skin||'#f3c9a0',`M${x-4.800} -46 L${x+4.800} -46 L${x+4.800} -40.300 L${x-4.800} -40.300Z`);L(c,'#22183b',1.700,`M${x-3.800} -40 L${x+3.800} -40`)}};
+const drawExpression=(c,f,fx)=>{c.save();c.translate(fx,0);if(f.cheeks)for(const s of[-1,1])E(c,f.cheeks,s*8.500,-35,2.600,1.700);if(f.tear)P(c,'#7cc8ff','M7.500 -36.500 Q10 -32.500 7.500 -31.500 Q5 -32.500 7.500 -36.500Z');f.mouth?.(c);if(f.brows)L(c,'#22183b',2.200,f.brows);c.restore()};
 /* extras. fx moves them with the face, and back is true when you see the ninja from behind */
 const EXTRAS={
   mask(c,o,fx,back){if(!back)P(c,'#262233',`M${-12+fx} -36.5 Q${fx} -33.5 ${12+fx} -36.5 Q${11+fx} -28 ${fx} -27 Q${-11+fx} -28 ${-12+fx} -36.5Z`)},
@@ -58,7 +87,13 @@ const EXTRAS={
   ears(c,o){P(c,o.hair,'M-15 -50 L-15 -69 L-3 -57Z M15 -50 L15 -69 L3 -57Z');P(c,'#ff9ab8','M-12.500 -54 L-12.500 -63 L-6 -57Z M12.500 -54 L12.500 -63 L6 -57Z')},
   patch(c,o,fx,back){if(back)return L(c,'#1b1430',2,'M-15 -46 L15 -40');L(c,'#1b1430',2,`M${-14+fx*.3} -46 L${14+fx*.3} -36`);E(c,'#1b1430',5+fx,-40,5.2,5.6)},
   whiskers(c,o,fx,back){if(!back)L(c,'#3a2230',1.4,`M${-11+fx} -36 L${-6+fx} -35 M${-11+fx} -32.500 L${-6+fx} -33 M${11+fx} -36 L${6+fx} -35 M${11+fx} -32.500 L${6+fx} -33`)},
-  hat(c){P(c,'#d9b26a','M-28 -49 Q-10 -62 0 -76 Q10 -62 28 -49 Q0 -41 -28 -49Z');P(c,'#b98f4a','M28 -49 Q0 -41 -28 -49 Q0 -53 28 -49Z');L(c,'#b98f4a',1.4,'M0 -74 L-14 -53 M0 -74 L14 -53 M0 -74 L0 -52')}};
+  hat(c){P(c,'#d9b26a','M-28 -49 Q-10 -62 0 -76 Q10 -62 28 -49 Q0 -41 -28 -49Z');P(c,'#b98f4a','M28 -49 Q0 -41 -28 -49 Q0 -53 28 -49Z');L(c,'#b98f4a',1.4,'M0 -74 L-14 -53 M0 -74 L14 -53 M0 -74 L0 -52')},
+  horns(c){P(c,'#fff2d6','M-13 -53 Q-20 -62 -15 -74 Q-13 -64 -5 -58Z M13 -53 Q20 -62 15 -74 Q13 -64 5 -58Z');P(c,'#d9a35c','M-13 -53 Q-16 -57 -16.500 -61 L-9 -61 L-5 -58Z M13 -53 Q16 -57 16.500 -61 L9 -61 L5 -58Z')},
+  crown(c){P(c,'#ffcf3f','M-12 -55 L-14 -69 L-7 -62 L0 -73 L7 -62 L14 -69 L12 -55Z');P(c,'#0002','M4 -55 L7 -62 L14 -69 L12 -55Z');E(c,'#e8452f',0,-59.500,2.200);E(c,'#4a9fe8',-7.500,-58.500,1.700);E(c,'#4a9fe8',7.500,-58.500,1.700)},
+  headphones(c,o,fx){c.strokeStyle='#2d2a3a';c.lineWidth=4;c.beginPath();c.arc(0,-43,18,Math.PI*1.040,Math.PI*1.960);c.stroke();for(const s of[-1,1]){RR(c,'#2d2a3a',s*17-4,-48,8,14,3);RR(c,'#ff5fa2',s*18.500-2,-45,4,8,2)}},
+  freckles(c,o,fx,back){if(!back)for(const s of[-1,1])for(const[x,y]of[[6.500,-34.500],[9.500,-35.500],[8.200,-32.500]])E(c,'#a5583acc',s*x+fx,y,1)},
+  scar(c,o,fx,back){if(!back)L(c,'#a8323a',1.800,`M${7.500+fx} -48 L${3.500+fx} -32.500 M${3.200+fx} -44 L${8+fx} -42 M${2.800+fx} -36.500 L${7+fx} -35`)},
+  bandage(c,o,fx,back){if(back)return;c.save();c.translate(fx,-36);c.rotate(-.12);RR(c,'#f5dfc0',-5.500,-2,11,4,1.800);RR(c,'#dfb98c',-1.800,-2,3.600,4);c.restore()}};
 /* oni mode: curse marks under the eyes, on the cheeks, nose, forehead and chin */
 const faceMarks=(c,fx,col,forehead)=>{c.save();c.translate(fx*.85,0);L(c,col,1.7,'M-8.500 -34 Q-5.500 -32 -2.800 -33.800 M8.500 -34 Q5.500 -32 2.800 -33.800');L(c,col,1.5,'M-11 -38 L-9.500 -32.500 L-5.500 -30.300 M11 -38 L9.500 -32.500 L5.500 -30.300 M-2 -37.500 L0 -35.800 L2 -37.500 M0 -31.500 L0 -29.500');if(forehead)L(c,col,1.5,'M-3 -49.500 L0 -45.500 L3 -49.500');c.restore()};
 /* oni mode: black and red flames behind the hero, then sparks that float up beside them */
@@ -83,7 +118,8 @@ function person(c,o,dir=0,step=0){if(detail&&c===X)return block(k=>person(k,o,di
   if(!back){
     if(o.hood){P(c,o.skin||'#f3c9a0',`M${-12+fx} -46 Q${fx} -50 ${12+fx} -46 L${11+fx} -38 Q${fx} -35 ${-11+fx} -38Z`)}
     else{E(c,o.skin||'#f3c9a0',fx*.7,-40,12.5,11.5);P(c,o.hair,`M-14 -44 Q-8 -56 4 -56 Q15 -54 14 -43 Q6 -50 -14 -44Z`)}
-    const ey=o.old?'#5b4b6d':(o.eye||'#22183b');for(const x of[-5+fx,5+fx])if(o.bigEyes){E(c,'#fff',x,-40,3.8,4.6);E(c,ey,x+fx*.15,-40,2.9,4);E(c,'#120c22',x+fx*.15,-39.6,1.2,2);E(c,'#fff',x-1,-42,1)}else E(c,ey,x,-41,2.2,3.2);
+    const face=FACES[o.face],ey=o.old?'#5b4b6d':(o.eye||'#22183b');for(const x of[-5+fx,5+fx])if(o.bigEyes)drawEye(c,o,x,fx,ey,face?.eyes?.[x<fx?0:1]);else E(c,ey,x,-41,2.2,3.2);
+    if(face)drawExpression(c,face,fx);if(style?.front&&!o.hood){c.save();c.translate(fx*.5,0);style.front(c,o);c.restore()}
     if(o.mad)L(c,'#0d0a14',3,`M${-10+fx} -48 L${-1+fx} -43 M${10+fx} -48 L${1+fx} -43`);
     if(o.old)P(c,'#f4f0fa',`M${-7+fx} -34 Q${fx} -38 ${7+fx} -34 Q${3+fx} -20 ${fx} -18 Q${-3+fx} -20 ${-7+fx} -34Z`)
   }

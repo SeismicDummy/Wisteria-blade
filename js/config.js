@@ -151,12 +151,20 @@ const LOOKS={
   hair:{tab:'Hair',name:'Hair style',choices:[
     {id:'spiky',name:'Spiky'}, {id:'short',name:'Short'}, {id:'long',name:'Long'},
     {id:'ponytail',name:'Ponytail'}, {id:'pigtails',name:'Pigtails'}, {id:'bun',name:'Bun'},
-    {id:'bob',name:'Bob'}, {id:'curly',name:'Curly'}, {id:'mohawk',name:'Mohawk'}]},
+    {id:'bob',name:'Bob'}, {id:'curly',name:'Curly'}, {id:'mohawk',name:'Mohawk'},
+    {id:'messy',name:'Messy'}, {id:'sweep',name:'Side sweep'}, {id:'wolf',name:'Wolf'}, {id:'flame',name:'Flame'},
+    {id:'wavy',name:'Wavy'}, {id:'braid',name:'Braid'}, {id:'braids',name:'Two braids'}, {id:'buns',name:'Two buns'},
+    {id:'topknot',name:'Samurai topknot'}, {id:'afro',name:'Afro'}, {id:'buzz',name:'Buzz cut'}]},
   hairColor:{tab:'Hair',name:'Hair color',choices:[
     {id:'gold',name:'Gold',color:'#ffd23f'}, {id:'black',name:'Black',color:'#2b2536'}, {id:'brown',name:'Brown',color:'#7a4a2a'},
     {id:'red',name:'Red',color:'#d8482f'}, {id:'orange',name:'Orange',color:'#ff9b3c'}, {id:'white',name:'White',color:'#ece8f6'},
     {id:'pink',name:'Pink',color:'#ff8fc0'}, {id:'blue',name:'Blue',color:'#4a8fe8'}, {id:'green',name:'Green',color:'#4fb578'},
-    {id:'purple',name:'Purple',color:'#8d63cf'}]},
+    {id:'purple',name:'Purple',color:'#8d63cf'}, {id:'ice',name:'Ice blue',color:'#a9dcff'}, {id:'teal',name:'Teal',color:'#2fb8ac'},
+    {id:'silver',name:'Silver',color:'#98a1b5'}, {id:'crimson',name:'Dark red',color:'#8e1f33'}, {id:'lime',name:'Lime',color:'#b5d334'}, {id:'navy',name:'Dark blue',color:'#2c3f8f'}]},
+  face:{tab:'Face',name:'Expression',choices:[
+    {id:'calm',name:'Calm'}, {id:'smile',name:'Smile'}, {id:'laugh',name:'Laughing'}, {id:'happy',name:'Happy eyes'},
+    {id:'wink',name:'Wink'}, {id:'smirk',name:'Smirk'}, {id:'angry',name:'Angry'}, {id:'sad',name:'Sad'},
+    {id:'surprised',name:'Surprised'}, {id:'sleepy',name:'Sleepy'}, {id:'silly',name:'Silly'}, {id:'fangs',name:'Fangs'}]},
   eyes:{tab:'Face',name:'Eye color',choices:[
     {id:'green',name:'Green',color:'#1fa855'}, {id:'blue',name:'Blue',color:'#2f7fe0'}, {id:'brown',name:'Brown',color:'#8a5330'},
     {id:'gray',name:'Gray',color:'#7d8799'}, {id:'purple',name:'Purple',color:'#8d4fd6'}, {id:'red',name:'Red',color:'#e0342f'},
@@ -175,7 +183,9 @@ const LOOKS={
   extra:{tab:'Extras',name:'Extra',choices:[
     {id:'none',name:'Nothing'}, {id:'mask',name:'Ninja mask'}, {id:'glasses',name:'Glasses'},
     {id:'scarf',name:'Red scarf'}, {id:'flower',name:'Flower'}, {id:'ears',name:'Cat ears'},
-    {id:'patch',name:'Eye patch'}, {id:'whiskers',name:'Whiskers'}, {id:'hat',name:'Straw hat'}]},
+    {id:'patch',name:'Eye patch'}, {id:'whiskers',name:'Whiskers'}, {id:'hat',name:'Straw hat'},
+    {id:'horns',name:'Oni horns'}, {id:'crown',name:'Crown'}, {id:'headphones',name:'Headphones'},
+    {id:'freckles',name:'Freckles'}, {id:'scar',name:'Scar'}, {id:'bandage',name:'Bandage'}]},
 };
 // Katana upgrades at Tetsu's forge, one after the other. needs is how much of each monster's loot it takes.
 const UPGRADES=[
