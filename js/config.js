@@ -23,6 +23,14 @@ const NICKNAMES={first:['Brave','Sleepy','Sneaky','Speedy','Lucky','Fluffy','Mig
 const GREETINGS=[{id:'hi',text:'Hi!'},{id:'help',text:'Help me fight!'},{id:'follow',text:'Follow me!'},{id:'wait',text:'Wait for me!'},{id:'nice',text:'Nice one!'},{id:'bye',text:'Bye bye!'}];
 const HELP={power:.5,reach:5,most:3};            // friends in battle. power: .5 is half your attack. reach: how close they must stand, in map squares
 const MAP_NAMES={town:'the wisteria village',dungeon:'the bamboo grove',village:'Snowbell Village',snow:'the Snowy Mountains',emberfall:'Emberfall Village',volcano:'the volcanoes',dojo:'a dojo',icedojo:'a dojo',firedojo:'a dojo'};
+// Where the dream guides can send you, once you have been there. known: what the hero needs. x and y: where you wake up.
+const DREAM_SPOTS=[
+  {map:'town',name:'Wisteria village',note:'Home, sweet home',x:12.5,y:9.6},
+  {map:'dungeon',name:'Bamboo grove',note:'By the red gate',known:'quest',x:1.6,y:13},
+  {map:'village',name:'Snowbell Village',note:'Brrr!',known:'seenSnow',x:12.5,y:10},
+  {map:'snow',name:'Snowy Mountains',note:"By Aiko's camp",known:'seenSnow',x:6,y:15},
+  {map:'emberfall',name:'Emberfall Village',note:'Warm and cozy',known:'seenFire',x:12.5,y:10},
+  {map:'volcano',name:'Volcanoes',note:'Watch out for lava',known:'seenFire',x:1.6,y:15}];
 // Special moves of the bosses. power: how hard each hit is (1 is a normal attack). speed: ms you have to react, bigger is easier.
 const BOSS_MOVES={
   spin:{name:'Spinning Club',hint:'Block all three!',power:.5,speed:[950,790,640]},
@@ -135,7 +143,15 @@ const CUTS={
 const PERFECT_CUT={color:'#ffd23f',size:1.6,angle:.15};
 // Shadow clones: where each one stands (home) and where it attacks from. x: 0 is you, 1 is the monster. y: up is below 0
 const CLONES=[{home:[-.19,-16],attack:[.74,10]},{home:[.2,-16],attack:[1.2,2]},{home:[.27,16],attack:[.96,-74]},{home:[.42,-2],attack:[.66,-34]}];
-const ONI_MODE={turns:5,attack:2};               // attack: 2 means double. You unlock it by beating the oni
+// Modes you win from the bosses. attack: 2 means double. You unlock one by owning its charm or beating its boss.
+// marks: the lines on your face (and on a mask). aura: glow, three flames from back to front, the light inside, and two kinds of sparks.
+const MODES=[
+  {id:'oni',name:'Oni mode',charm:'heart',wins:'won',turns:5,attack:2,shout:'The Oni heart burns... ONI MODE!',you:'You are an oni!',mood:'Too angry!',end:'The dark aura fades. You are a ninja again.',
+    marks:{skin:'#16060c',mask:'#ff4a3c'},aura:{glow:'#ff1f2b',flames:['#d3121f','#0a0407','#8f0d18'],heart:'#ff3a35',sparks:['#ff4a3c','#0a0407']}},
+  {id:'frozen',name:'Frozen mode',charm:'crown',wins:'wonSnow',turns:5,attack:3,shout:'The Yeti crown turns ice cold... FROZEN MODE!',you:'You are frozen!',mood:'Too cold!',end:'The ice melts away. You are a ninja again.',
+    marks:{skin:'#2f86d6',mask:'#bfeaff'},aura:{glow:'#8fdcff',flames:['#6cc6f7','#f4fcff','#a9e2ff'],heart:'#ffffff',sparks:['#ffffff','#8fdcff']}},
+  {id:'inferno',name:'Inferno mode',charm:'sun',wins:'wonFire',turns:5,attack:5,shout:'The Infernal crown explodes with fire... INFERNO MODE!',you:'You are on fire!',mood:'Too hot!',end:'The fire goes out. You are a ninja again.',
+    marks:{skin:'#c22a08',mask:'#ffd93b'},aura:{glow:'#ff7a1f',flames:['#e32a14','#ff8a1c','#ffd93b'],heart:'#fff2a0',sparks:['#ffd93b','#ff5a1f']}}];
 const FIRST_HIT={sneak:1.5,caught:.4};           // how hard the free first hit is, for you and for angry monsters
 const HERO_SPEED=4.4;                            // map squares per second
 // How monsters act. notice: how close you get before they see you. surprise: seconds they stare first.

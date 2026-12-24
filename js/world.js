@@ -8,6 +8,8 @@ const World = (() => {
   const snowOpen = hero => !!hero.won && hero.lv >= SNOW_LEVEL;
   const fireOpen = hero => !!hero.wonSnow;
   const nextBoss = hero => !hero.won ? 'oni' : !hero.wonSnow ? 'yeti' : !hero.wonFire ? 'infernos' : null;
+  /* Places a dream guide can send you to: only ones you know, and not the one you are in. */
+  const trips = hero => DREAM_SPOTS.filter(({ map, known }) => map !== hero.map && (!known || hero[known]) && hero.quest);
   const WAKE_UP = { snow: { map: 'snow', x: 6, y: 15 }, volcano: { map: 'emberfall', x: 9.6, y: 9.8 } };
   const wakeUp = map => WAKE_UP[map] || { map: 'town', x: 17.5, y: 9.9 };
 
@@ -50,5 +52,5 @@ const World = (() => {
   const hides = ({ x, y, fromY = 0, deep = 3.2 }, hero) =>
     hero.y < y - fromY && hero.y > y - deep && Math.abs(hero.x - x) < 2.4;
 
-  return { spawnId, afterRest, snowOpen, fireOpen, nextBoss, wakeUp, goal, leave, hides };
+  return { trips, spawnId, afterRest, snowOpen, fireOpen, nextBoss, wakeUp, goal, leave, hides };
 })();

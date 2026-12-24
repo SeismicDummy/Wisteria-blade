@@ -128,12 +128,12 @@ const EXTRAS={
   bandage(c,o,fx,back){if(back)return;c.save();c.translate(fx,-36);c.rotate(-.12);RR(c,'#f5dfc0',-5.500,-2,11,4,1.800);RR(c,'#dfb98c',-1.800,-2,3.600,4);c.restore()}};
 /* oni mode: curse marks under the eyes, on the cheeks, nose, forehead and chin */
 const faceMarks=(c,fx,col,forehead)=>{c.save();c.translate(fx*.85,0);L(c,col,1.7,'M-8.500 -34 Q-5.500 -32 -2.800 -33.800 M8.500 -34 Q5.500 -32 2.800 -33.800');L(c,col,1.5,'M-11 -38 L-9.500 -32.500 L-5.500 -30.300 M11 -38 L9.500 -32.500 L5.500 -30.300 M-2 -37.500 L0 -35.800 L2 -37.500 M0 -31.500 L0 -29.500');if(forehead)L(c,col,1.5,'M-3 -49.500 L0 -45.500 L3 -49.500');c.restore()};
-/* oni mode: black and red flames behind the hero, then sparks that float up beside them */
+/* oni, frozen and inferno mode: flames behind the hero, then sparks that float up beside them */
 const auraFlame=(c,col,w,h,speed)=>{const n=7,t=calm?0:now*speed,tip=i=>h*(.42+.58*Math.sin(Math.PI*(i+.5)/n))*(1+.1*Math.sin(t+i*2.3));c.fillStyle=col;c.beginPath();c.moveTo(-w*.6,4);
   for(let i=0;i<n;i++){const x=-w+2*w*(i+.5)/n,end=-w+2*w*(i+1)/n,sway=Math.sin(t*.7+i*1.7)*4;if(!i)c.quadraticCurveTo(-w*1.25,-h*.2,x+sway,-tip(i));else c.quadraticCurveTo(x-w/n,-tip(i)*.8,x+sway,-tip(i));if(i<n-1)c.quadraticCurveTo(x+w/n*.6,-tip(i)*.8,end,-Math.min(tip(i),tip(i+1))*.72)}
   c.quadraticCurveTo(w*1.25,-h*.2,w*.6,4);c.fill()};
-const auraBack=c=>{glow(c,0,-42,88,'#ff1f2b99');auraFlame(c,'#d3121f',40,108,7);auraFlame(c,'#0a0407',35,97,6);auraFlame(c,'#8f0d18',25,76,8);glow(c,0,-36,38,'#ff3a35cc')};
-const auraFront=c=>{for(let i=0;i<10;i++){const k=((calm?0:now*.55)+seed(i+1))%1;E(c,i%3?'#ff4a3c':'#0a0407',(i%2?1:-1)*(21+seed(i+20)*18)+Math.sin(k*6+i)*3,-k*100,1.5*(1-k)+.3,2.6*(1-k)+.5)}};
+const auraBack=(c,{glow:light,flames,heart})=>{glow(c,0,-42,88,light+'99');auraFlame(c,flames[0],40,108,7);auraFlame(c,flames[1],35,97,6);auraFlame(c,flames[2],25,76,8);glow(c,0,-36,38,heart+'cc')};
+const auraFront=(c,{sparks})=>{for(let i=0;i<10;i++){const k=((calm?0:now*.55)+seed(i+1))%1;E(c,sparks[i%3?0:1],(i%2?1:-1)*(21+seed(i+20)*18)+Math.sin(k*6+i)*3,-k*100,1.5*(1-k)+.3,2.6*(1-k)+.5)}};
 /* people: feet at 0,0. dir 0 down, 1 up, 2 left, 3 right */
 function person(c,o,dir=0,step=0){if(detail&&c===X)return block(k=>person(k,o,dir,step),MAN);
   const s=Math.sin(step*11)*(step?5:0),fx=dir==2?-5:dir==3?5:0,back=dir==1,w=Math.sin(now*4)*3;
@@ -158,7 +158,7 @@ function person(c,o,dir=0,step=0){if(detail&&c===X)return block(k=>person(k,o,di
   }
   if(o.band){RR(c,o.band,-16,-53,32,6,3);if(!back)RR(c,'#e6e2f2',-6+fx,-54,12,8,2)}
   EXTRAS[o.extra]?.(c,o,fx,back,w);
-  if(o.marks&&!back)faceMarks(c,fx,o.extra=='mask'?'#ff4a3c':'#16060c',!o.band);
+  if(o.marks&&!back)faceMarks(c,fx,o.extra=='mask'?o.marks.mask:o.marks.skin,!o.band);
   if(o.swing!=null){c.save();c.translate(15,-17);c.rotate(-1.3+o.swing*2.9);if(o.edge)L(c,o.edge+'66',15,'M0 -6 L0 -40');L(c,'#1b1430',7,'M0 -5 L0 -38');L(c,o.edge||'#f4f2fb',4,'M0 -5 L0 -38');if(o.edge)L(c,'#fff',1.5,'M0 -7 L0 -36');L(c,'#ffd98a',4,'M-5 -5 L5 -5');L(c,'#e8452f',4.5,'M0 -3 L0 5');c.restore()}
   if(o.blade&&back){L(c,'#4a3a2a',6,'M-12 -14 L12 -40');L(c,'#e8452f',5,'M12 -40 L18 -47')}
 }
@@ -175,7 +175,7 @@ const bigGolem=(c,o,s,k0)=>{const k=stride(s,5);E(c,'#0004',0,0,32,8);P(c,k0[0],
   P(c,k0[5],'M-15 -70 L-18 -84 L-8 -94 L8 -93 L17 -82 L14 -69Z');P(c,k0[1],'M8 -93 L17 -82 L14 -69 L2 -70Z');P(c,k0[4],'M-18 -84 L-8 -94 L0 -93 L-8 -82Z');for(const x of[-7,7])P(c,o.mad?'#ff3b2f':k0[6],`M${x-4} -82 L${x+4} -82 L${x+2} -77 L${x-3} -77Z`);if(o.mad)L(c,k0[6],3.500,'M-13 -88 L-3 -83 M13 -88 L3 -83');P(c,k0[7],'M-20 -70 Q-10 -78 0 -71 Q10 -77 20 -69 Q10 -64 0 -67 Q-10 -63 -20 -70Z')};
 const ART={
  dummy(c,o){E(c,'#0003',0,0,20,6);RR(c,'#5a3324',-4,-40,8,40,2);L(c,'#7a4a2a',7,'M-27 -36 L27 -36');P(c,'#e0b860','M-14 -44 Q0 -50 14 -44 L16 -12 L9 -16 L4 -9 L-3 -15 L-9 -9 L-16 -13Z');L(c,'#b98a35',2,'M-7 -40 L-8 -18 M0 -42 L0 -20 M7 -40 L8 -18');RR(c,'#c9503c',-15,-30,30,5,2);E(c,'#e0b860',0,-57,14,13);RR(c,'#c9503c',-14,-62,28,5,2);L(c,'#5a3324',2.5,'M-8 -56 l5 5 m0 -5 l-5 5 M3 -56 l5 5 m0 -5 l-5 5')},
- hero(c,o,d,s){if(o.aura)auraBack(c);person(c,{...(o.oni?OniMode.look(HERO):HERO),swing:o.swing,lifting:o.lifting,edge:S?Forge.color(S):''},d,s);if(o.aura)auraFront(c)},
+ hero(c,o,d,s){if(o.aura)auraBack(c,o.mode.aura);person(c,{...(o.mode?Modes.look(HERO,o.mode):HERO),swing:o.swing,lifting:o.lifting,edge:S?Forge.color(S):''},d,s);if(o.aura)auraFront(c,o.mode.aura)},
  ninja(c,o,d,s){person(c,{mad:o.mad,robe:o.col||'#3a3548',hood:o.col?'#5e1526':'#262233',eye:'#ff3b2f',sash:'#111',blade:1,skin:'#d8b9a2',band:o.col?'#ffd98a':0},d,s)},
  lamp(c,o,d,s){const b=Math.sin(now*3)*1.5,k=stride(s,6);E(c,'#0004',0,0,14,5);leg(c,'#3b2230',5,-6,-10,k);leg(c,'#3b2230',5,6,-10,-k);c.translate(0,-10+b);c.rotate(k*.015);glow(c,0,-22,o.mad?56:46,o.mad?'#ff3b2faa':'#ffb35c88');
   E(c,'#f08a3c',0,-22,19,24);P(c,'#ffc36b','M-13 -38 Q0 -46 6 -44 Q-8 -24 -4 -1 Q-14 -4 -18 -18Z');L(c,'#b4501f',1.5,'M-17 -32 Q0 -28 17 -32 M-19 -22 Q0 -18 19 -22');
@@ -569,7 +569,7 @@ const TABS={
   Items:()=>[{id:'rice',n:'Rice ball',d:`Gives back ${Hero.foodPower(S,'rice')} health.`,c:S.rice,act:'Eat',off:S.hp>=S.maxhp&&'Health is full',go:()=>eat('rice')},{id:'tea',n:'Green tea',d:`Gives back ${Hero.foodPower(S,'tea')} chi.`,c:S.tea,act:'Drink',off:S.mp>=S.maxmp&&'Chi is full',go:()=>eat('tea')}].filter(o=>o.c),
   Gear:()=>[...[...S.swords].sort().map(i=>({id:'sword'+i,n:SWORDS[i].name,d:`Sword. ${Hero.perks(SWORDS[i])}.${S.forge?` Upgrades: +${Forge.bonus(S)} attack.`:''}`,on:S.sword==i,act:'Use this sword',off:S.sword==i&&'In your hand',go:()=>Hero.useSword(S,i)})),
     ...(S.cloak?[{id:'cloak',n:CLOAK.name,d:`Cloak. ${Hero.perks(CLOAK)}.`,on:S.cloakOn,act:S.cloakOn?'Take off':'Put on',go:()=>Hero.toggleCloak(S)}]:[]),
-    ...S.charms.map(k=>({id:k,n:CHARMS[k].name,d:`Charm. ${Hero.perks(CHARMS[k])}. You can wear one charm.`,on:S.charm==k,act:S.charm==k?'Take off':'Put on',go:()=>Hero.toggleCharm(S,k)}))],
+    ...S.charms.map(k=>({id:k,n:CHARMS[k].name,d:`Charm. ${Hero.perks(CHARMS[k])}.${Modes.note(k)} You can wear one charm.`,on:S.charm==k,act:S.charm==k?'Take off':'Put on',go:()=>Hero.toggleCharm(S,k)}))],
   Loot:()=>Object.keys(DROPS).map(k=>k in S.loot?{id:k,n:DROPS[k].name,d:`Dropped by: ${FOES[k].n}. Tetsu at the forge pays ${DROPS[k].sell} gold each.`,c:S.loot[k]}:{id:k,n:'Not found yet',d:'A monster somewhere drops this. Which one?',dark:1}),
   Quests:()=>QUESTS.map(q=>{const state=Quests.state(S,q);return state=='new'||state=='locked'?{id:q.id,n:'A secret quest',d:`Someone in ${PLACES[q.home]} needs help. Look for a gold ! over their head.`,dark:1}:{id:q.id,n:q.title,on:state=='done',c:state=='done'?null:`${Quests.progress(S,q)}/${Quests.need(q)}`,d:state=='done'?`Finished! You helped ${q.name}.`:state=='ready'?`Done! Go back to ${q.name} in ${PLACES[q.home]} for your prize.`:`${q.task}. Prize: ${Quests.prize(q)}.`}})};
 const PLACES={town:'your village',village:'Snowbell Village',emberfall:'Emberfall Village'};
@@ -676,7 +676,7 @@ async function ring(who,ms){const kind=who=='foe'?'attack':'block',end=Timing.EN
 /* start the sword cuts for this hit, and give back how long they take in ms */
 function showCuts(kind,grade){const plan=Cuts.plan(kind,grade);B.cuts.push(...plan);for(const c of plan)SFX.cut(c.wait);B.swing=0;tween(B,'swing',1,170);return Cuts.length(plan)*1000}
 async function miss(){say('Miss!');pop('foe','Miss!','#c9c4d8');SFX.miss();await wait(350);await tween(B,'hx',0,200)}
-async function strike(m,ms=820,anim='slash',element){const strong=Elements.beats(element,B.f.element);const q=await ring('foe',ms);tween(B,'hx',1,110);await wait(110);const cutTime=showCuts(anim,q);if(!q)return miss();const crit=q==2,d=Combat.damage(S.atk*OniMode.power(B.form),B.f.def,m*ATTACK_POWER[q]*Elements.boost(element,B.f.element));B.hp=Math.max(0,B.hp-d);if(crit){S.perf++;B.perfect=true;SFX.perfect()}SFX.hit();B.ff=1;tween(B,'ff',0,260);if(!calm)shake=crit?9:4;burst('foe',crit?'#ffe14d':'#c8abf7',crit?26:12);pop('foe',d,crit?'#ffe14d':'#fff',crit);if(strong)burst('foe',ELEMENTS[element].color,18);if(crit||strong)say([crit&&'Perfect!',strong&&'Super strong! '+Elements.why(element,B.f.element)].filter(Boolean).join(' '));hud();await wait(Math.max(150,cutTime-120));await tween(B,'hx',0,200)}
+async function strike(m,ms=820,anim='slash',element){const strong=Elements.beats(element,B.f.element);const q=await ring('foe',ms);tween(B,'hx',1,110);await wait(110);const cutTime=showCuts(anim,q);if(!q)return miss();const crit=q==2,d=Combat.damage(S.atk*Modes.power(B.form),B.f.def,m*ATTACK_POWER[q]*Elements.boost(element,B.f.element));B.hp=Math.max(0,B.hp-d);if(crit){S.perf++;B.perfect=true;SFX.perfect()}SFX.hit();B.ff=1;tween(B,'ff',0,260);if(!calm)shake=crit?9:4;burst('foe',crit?'#ffe14d':'#c8abf7',crit?26:12);pop('foe',d,crit?'#ffe14d':'#fff',crit);if(strong)burst('foe',ELEMENTS[element].color,18);if(crit||strong)say([crit&&'Perfect!',strong&&'Super strong! '+Elements.why(element,B.f.element)].filter(Boolean).join(' '));hud();await wait(Math.max(150,cutTime-120));await tween(B,'hx',0,200)}
 /* petals, snow or sparks that spin around someone */
 const SWIRLS={petal:['hero','#ffb3d4'],storm:['foe','#c8abf7'],frost:['foe','#bfe8ff'],flame:['foe','#ff9b3c'],bolt:['hero','#ffe14d'],phoenix:['foe','#ff6b2a']};
 const swirl=(who,col)=>{if(calm)return;B.swirl={who,col,v:0};tween(B.swirl,'v',1,1300)};
@@ -685,7 +685,7 @@ async function dropClones(){SFX.poof();burst('hero','#c9c4d8',26);await tween(B,
 /* you get hurt. q is how well you blocked */
 function hurt(m,q){const d=Math.max(1,Math.round(Combat.damage(B.f.atk*opt('difficulty'),S.def,m)*[1,.6,.2][q]*(B.guard?.4:1)));S.hp=Math.max(0,S.hp-d);if(q==2){S.perf++;SFX.perfect();burst('hero','#7cc8ff',18)}else{SFX.hurt();B.hf=1;tween(B,'hf',0,260);if(!calm)shake=6}pop('hero',d,q==2?'#7cc8ff':'#ff8a7a');hud()}
 async function foeHit(m,ms){const q=await ring('hero',ms);tween(B,'ex',1,120);await wait(120);hurt(m,q);say(q==2?'Perfect block! You strike back.':q?'Blocked some of it.':'Ouch!');hud();await wait(160);await tween(B,'ex',0,200);
-  if(q==2&&S.hp>0){const c=Combat.damage(S.atk*OniMode.power(B.form),B.f.def,.4);B.hp=Math.max(0,B.hp-c);pop('foe',c,'#7cc8ff');B.ff=1;tween(B,'ff',0,200);SFX.hit();hud();await wait(260)}return q}
+  if(q==2&&S.hp>0){const c=Combat.damage(S.atk*Modes.power(B.form),B.f.def,.4);B.hp=Math.max(0,B.hp-c);pop('foe',c,'#7cc8ff');B.ff=1;tween(B,'ff',0,200);SFX.hit();hud();await wait(260)}return q}
 /* ---------- special moves of the bosses ---------- */
 const SPECIAL={
   async spin({power,speed}){B.spin=1;for(const ms of speed)if(S.hp>0&&B.hp>0)await foeHit(power,ms);B.spin=0},
@@ -712,9 +712,9 @@ async function firstHit(opening){
   if(opening=='sneak'){say('Sneak attack! Free hit!');SFX.perfect();await wait(700);await strike(FIRST_HIT.sneak)}
   if(opening=='caught'){say(`${B.f.n} caught you! It hits first!`);SFX.spot();await wait(700);await foeHit(FIRST_HIT.caught,1000)}
   return outcome()}
-const oniButton=()=>OniMode.active(B.form)?[{n:'You are an oni!',d:`Turns left: ${B.form.left}`,off:1}]:OniMode.ready(S,B.form)?[{n:'Oni mode',d:`Attack x${ONI_MODE.attack}, no guard`}]:[];
-async function turnOni(){OniMode.transform(B.form);say('The Oni heart burns... ONI MODE!');SFX.lose();SFX.level();if(!calm)shake=14;burst('hero','#ff2a2a',30);burst('hero','#0a0407',30);await wait(1100)}
-const newFight=F=>({f:F,hp:F.hp,hx:0,ex:0,hf:0,ff:0,pops:[],fx:[],ring:null,guard:0,die:0,in:0,turn:0,wind:0,cx:0,perfect:false,rest:0,form:OniMode.start(),cuts:[],clones:0,swirl:null,spin:0,frozen:0,dodge:null,helpers:[],resting:{}});
+const modeButtons=(mode,modes)=>mode?[{n:mode.you,d:`Turns left: ${B.form.left}`,off:1}]:modes.map(({name,attack})=>({n:name,d:`Attack x${attack}, no guard`}));
+async function changeInto(mode){Modes.transform(B.form,mode);say(mode.shout);SFX.lose();SFX.level();if(!calm)shake=14;for(const color of mode.aura.sparks)burst('hero',color,30);await wait(1100)}
+const newFight=F=>({f:F,hp:F.hp,hx:0,ex:0,hf:0,ff:0,pops:[],fx:[],ring:null,guard:0,die:0,in:0,turn:0,wind:0,cx:0,perfect:false,rest:0,form:Modes.start(),cuts:[],clones:0,swirl:null,spin:0,frozen:0,dodge:null,helpers:[],resting:{}});
 const skillNote=(j,F)=>{const left=Cooldown.left(B.resting,j),rest=Cooldown.of(j);if(left)return`Resting. Ready in ${Cooldown.words(left)}`;
   return`${j.mp} chi${rest?`, rests ${Cooldown.words(rest)}`:''}. ${Elements.beats(j.element,F.element)?'Super strong! '+Elements.why(j.element,F.element):j.d}`};
 async function battle(F,opening='normal'){
@@ -723,8 +723,8 @@ async function battle(F,opening='normal'){
   while(!end){
     B.guard=0;B.perfect=false;Cooldown.nextTurn(B.resting);const frozen=await thaw();let acted=frozen;
     while(!acted){say(B.wind?`${F.n} is winding up a huge attack! Guard!`:'What will you do?');
-      const a=await menu($('cmd'),[{n:'Slash',d:'Gives back 2 chi'},{n:'Jutsu',d:'Special moves'},OniMode.active(B.form)?{n:'No guard',d:'Too angry!',off:1}:{n:'Guard',d:'Block, +4 chi'},{n:'Item',d:`${S.rice} rice, ${S.tea} tea`},F.dream?{n:'Wake up',d:'End the dream'}:{n:'Escape',d:F.boss?'No escape!':'Smoke bomb',off:F.boss},...oniButton()]);
-      if(a==5){await turnOni();continue}
+      const mode=Modes.active(B.form),modes=Modes.ready(S,B.form),a=await menu($('cmd'),[{n:'Slash',d:'Gives back 2 chi'},{n:'Jutsu',d:'Special moves'},mode?{n:'No guard',d:mode.mood,off:1}:{n:'Guard',d:'Block, +4 chi'},{n:'Item',d:`${S.rice} rice, ${S.tea} tea`},F.dream?{n:'Wake up',d:'End the dream'}:{n:'Escape',d:F.boss?'No escape!':'Smoke bomb',off:F.boss},...modeButtons(mode,modes)]);
+      if(a>4){await changeInto(modes[a-5]);continue}
       if(a==0){say('Stop the ring between the two green circles!');await strike(1);S.mp=Math.min(S.maxmp,S.mp+2);acted=1}
       if(a==1){const l=JUTSU.filter(j=>j.lv<=S.lv);say('Choose a jutsu.');const i=await menu($('cmd'),[...l.map(j=>({n:j.n,d:skillNote(j,F),off:S.mp<j.mp||Cooldown.left(B.resting,j)>0,strong:Elements.beats(j.element,F.element)})),{n:'Back'}]);const j=l[i];if(!j)continue;S.mp-=j.mp;Cooldown.use(B.resting,j);say(j.n+'!');hud();B.jut=1;tween(B,'jut',0,900);
         if(j.heal){const h=Math.min(S.maxhp-S.hp,Math.round(S.maxhp*j.heal));S.hp+=h;SFX.heal();pop('hero','+'+h,'#9cf0a8');burst('hero','#9cf0a8',20);swirl('hero','#9cf0a8');await wait(900)}
@@ -736,7 +736,7 @@ async function battle(F,opening='normal'){
     hud();if(end)break;
     if(S.mochi&&B.hp>0)await mochiTurn();
     for(const h of B.helpers)if(B.hp>0)await helperTurn(h);
-    if(!frozen&&OniMode.endTurn(B.form)&&B.hp>0){say('The dark aura fades. You are a ninja again.');burst('hero','#c9c4d8',24);await wait(700)}
+    const over=!frozen&&Modes.endTurn(B.form);if(over&&B.hp>0){say(over.end);burst('hero','#c9c4d8',24);await wait(700)}
     end=await outcome();if(end)break;
     await wait(300);B.turn++;const rage=F.boss&&B.hp<F.hp/2;
     if(rage&&!B.rage){B.rage=1;say(F.rage);SFX.lose();if(!calm)shake=16;burst('foe','#ff6b3c',50);await wait(1200)}
@@ -785,23 +785,28 @@ async function dream(id,guide){
   if(r=='win')await rewards(F,[]);
   await talk([[guide,r=='win'?'You won, even in your own mind! That boss will dream about YOU tonight.':r=='lose'?'Wake up! It was only a dream, so you lost nothing. Try again whenever you like.':'Welcome back. The dream will wait for you.']])}
 async function meditate({name}){
-  const known=Dream.bosses(S);if(!known.length)return talk([[name,'I help people fight in their dreams. But you have not faced a boss yet! Come back when you have.']]);
-  const i=await talk([[name,'Sit with me. We can bring back any boss you have faced, inside your mind. They grow as you grow, so be careful!']],[...known.map(id=>{const{n,hp,atk}=Dream.boss(id,S);return{n,d:`${hp} health, ${atk} attack`}}),{n:'Not now'}]);
-  if(known[i])await dream(known[i],name)}
+  const known=Dream.bosses(S),trips=World.trips(S);if(!known.length&&!trips.length)return talk([[name,'I help people fight and travel in their dreams. But your adventure has not started yet! Talk to the elder first, then come back.']]);
+  const i=await talk([[name,known.length?'Sit with me. We can bring back any boss you have faced, and they grow as you grow. Or I can send you far away in a dream!':'Sit with me. I can send you far away in a dream! And when you have faced a boss, you can fight it again in your mind.']],
+    [...known.map(id=>{const{n,hp,atk}=Dream.boss(id,S);return{n,d:`${hp} health, ${atk} attack`}}),...(trips.length?[{n:'Travel',d:'Wake up in another place'}]:[]),{n:'Not now'}]);
+  if(known[i])await dream(known[i],name);else if(i==known.length&&trips.length)await dreamTrip(name,trips)}
+async function dreamTrip(guide,trips){
+  const i=await talk([[guide,'Where do you want to wake up? I can only send you to places you have been.']],[...trips.map(({name,note})=>({n:name,d:note})),{n:'Not now'}]),to=trips[i];if(!to)return;
+  await talk([[guide,'Close your eyes. Think of that place... and sleep.']]);SFX.poof();enter(to.map,to.x,to.y);toast(`You wake up in ${MAP_NAMES[to.map]}.`)}
 /* what bosses say before and after the fight */
 const minutes=()=>{const m=Math.max(1,Math.round(S.time/60));return`${m} minute${m>1?'s':''}`};
+const newMode=({name,attack,turns},news)=>['A new power!',`${news} Now you can pick ${name} in battle: attack x${attack} for ${turns} turns, but you cannot guard. You can use one mode per battle.`];
 const BOSS_TALK={
   oni:{before:()=>[['Kurogane','WHO LIT MY LANTERNS? A tiny ninja? Ha! I have picked bigger things out of my teeth.']],
     after:()=>[['Kurogane','Impossible... beaten... by someone so... small...'],['Narrator','The oni melts into violet petals. Light pours back into the bamboo grove.'],
       ['Narrator',`You beat the oni at level ${S.lv} in ${minutes()}, with ${S.perf} perfect presses. Your village is waiting!`],
-      ['A new power!',`The Oni heart glows in your hand. Now you can pick Oni mode once per battle: attack x${ONI_MODE.attack} for ${ONI_MODE.turns} turns, but you cannot guard.`],
+      ['A new power!',`The Oni heart glows in your hand. Now you can pick Oni mode once per battle: attack x${MODES[0].attack} for ${MODES[0].turns} turns, but you cannot guard.`],
       ['Narrator',`But a cold wind blows behind the oni's lair. At level ${SNOW_LEVEL}, the ice will melt and a path to the Snowy Mountains will open...`]]},
   yeti:{before:()=>[['Yeti','GRRRROOOAAAR! WHO WAKES YETI? YETI WAS HAVING NICE NAP!']],
     after:()=>[['Yeti','Ow... tiny ninja hits hard. Yeti go home now. Yeti sorry.'],['Narrator','The blizzard stops. For the first time in years, the sun shines on the Snowy Mountains.'],
-      ['Narrator',`You beat the yeti at level ${S.lv} in ${minutes()}, with ${S.perf} perfect presses.`],['Narrator',"But what is that smell? Smoke! Behind the yeti's cave, the hot rocks melt away, and a path to the volcanoes opens..."]]},
+      ['Narrator',`You beat the yeti at level ${S.lv} in ${minutes()}, with ${S.perf} perfect presses.`],newMode(MODES[1],'The Yeti crown sparkles on your head.'),['Narrator',"But what is that smell? Smoke! Behind the yeti's cave, the hot rocks melt away, and a path to the volcanoes opens..."]]},
   infernos:{before:()=>[['Infernos','WHO DARES TO WALK ON MY LAVA? I EAT NINJAS LIKE YOU FOR BREAKFAST. EXTRA CRISPY!']],
     after:()=>[['Infernos','No... my fire... it is going... out...'],['Narrator','A golden flame flies out of the smoke and races back to Emberfall. The lava slowly cools down.'],
-      ['Narrator',`You finished Wisteria Blade at level ${S.lv} in ${minutes()}, with ${S.perf} perfect presses. You are a legend!`]]}};
+      ['Narrator',`You finished Wisteria Blade at level ${S.lv} in ${minutes()}, with ${S.perf} perfect presses. You are a legend!`],newMode(MODES[2],'The Infernal crown burns, but it does not hurt you.')]}};
 /* who finds you when you lose, by the place where you wake up */
 const RESCUE={town:['Hana','You are safe now. The villagers carried you home.'],snow:['Aiko','I found you in the snow and carried you to my camp.'],emberfall:['Akari','Rin pulled you out of the smoke, just in time!']};
 const meet=f=>scene(async()=>{const F=FOES[f.k];if(F.boss)Dream.face(S,f.k);if(F.boss)await talk(BOSS_TALK[f.k].before());
@@ -875,7 +880,7 @@ function titleScreen(){const gy=H*.8,s=clamp(H/420,.9,2);sky(gy,'#3b2470','#e58c
 const P2=(col,gy)=>{X.fillStyle=col;X.beginPath();X.moveTo(0,gy+10);X.quadraticCurveTo(W/2,gy-26,W,gy+10);X.lineTo(W,H);X.lineTo(0,H);X.fill()};
 /* copies of the hero. The ones standing lower are nearer, so they are drawn in front */
 function drawClones(front,hx,ex,y,s){CLONES.forEach(({home},i)=>{if(home[1]>0!=front)return;const p=Clones.place(i,B.hx);X.save();X.globalAlpha=B.clones*.8;X.translate(hx+(ex-hx)*p.x,y+p.y*s*.8);if(p.flip)X.scale(-1,1);
-  paint(X,{art:'hero',oni:OniMode.active(B.form),swing:B.hx?B.swing??0:null},0,0,s*1.1*(.6+.4*B.clones),3,B.hx?now+i:0);X.restore()})}
+  paint(X,{art:'hero',mode:Modes.active(B.form),swing:B.hx?B.swing??0:null},0,0,s*1.1*(.6+.4*B.clones),3,B.hx?now+i:0);X.restore()})}
 /* sword cuts: a bright curved blade shape that sweeps across the monster */
 function drawCuts(x,y,s,dt){B.cuts=Cuts.update(B.cuts,dt);for(const cut of B.cuts){if(cut.time<cut.wait)continue;const p=Cuts.progress(cut),ease=v=>1-(1-clamp(v,0,1))**3,a=-1+2*ease((p-.35)/.65),b=-1+2*ease(p/.45),len=46*s*cut.size;
   const blade=(w,col)=>{X.fillStyle=col;X.beginPath();for(let i=0;i<=28;i++){const k=i<=14?i/14:(28-i)/14,u=a+(b-a)*k,side=i<=14?-1:.35;X.lineTo(u*len,-len*.3*(1-u*u)+side*w*Math.sin(k*Math.PI))}X.fill()};
@@ -936,7 +941,7 @@ function battleScreen(dt){const panel=$('fight').offsetHeight+16,gy=(H-panel)*.8
   const es=s*(boss?.8:1.15);X.save();X.globalAlpha=1-B.die;if(B.ff>.3)X.filter='brightness(2)';if(B.wind)glow(X,pos.foe[0],pos.foe[1]-40*s,90*s,'#ff5a3c99');X.translate(pos.foe[0],pos.foe[1]);if(/ninja|lady|samurai/.test(B.f.art)||boss)X.scale(-1,1);if(B.spin&&!calm)X.scale(Math.cos(now*13),1);const w=B.wind&&!calm?Math.sin(now*40)*2:0;paint(X,{...B.f,mad:1},w,0,es,3,0);X.restore();
   B.helpers.forEach((h,i)=>{X.save();X.translate(hx+[38,-40,72][i]*s+h.go*(ex-hx)*.45,gy+22-14*s);X.scale(s*.85,s*.85);person(X,h.person,3,h.go?now:0);X.restore()});
   if(B.clones)drawClones(false,hx,ex,gy+22,s);
-  X.save();if(B.hf>.3)X.filter='brightness(2)';paint(X,{art:'hero',oni:OniMode.active(B.form),aura:OniMode.active(B.form),swing:B.hx?B.swing??0:null},pos.hero[0],pos.hero[1],s*1.15,3,B.hx?now:0);X.restore();
+  X.save();if(B.hf>.3)X.filter='brightness(2)';paint(X,{art:'hero',mode:Modes.active(B.form),aura:!!Modes.active(B.form),swing:B.hx?B.swing??0:null},pos.hero[0],pos.hero[1],s*1.15,3,B.hx?now:0);X.restore();
   if(B.clones)drawClones(true,hx,ex,gy+22,s);
   drawCuts(pos.foe[0],pos.foe[1]-(boss?62:36)*s,s*(boss?1.35:1),dt);if(B.swirl)drawSwirl(...pos[B.swirl.who],s);
   if(B.frozen)iceBlock(...pos.hero,s);if(B.dodge)drawRocks(hx,gy+22,s,gap);if(S.mochi&&!B.dodge)paintCat(hx-38*s+B.cx*(ex-hx),gy+30-Math.sin(B.cx*Math.PI)*50*s,s*1.15,true);
