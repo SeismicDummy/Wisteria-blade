@@ -187,6 +187,7 @@ const PERFECT_CUT={color:'#ffd23f',size:1.6,angle:.15};
 const CLONES=[{home:[-.19,-16],attack:[.74,10]},{home:[.2,-16],attack:[1.2,2]},{home:[.27,16],attack:[.96,-74]},{home:[.42,-2],attack:[.66,-34]}];
 // Modes you win from the bosses. attack: 2 means double. You can use one while you wear its charm. wins: beating this boss gives you the charm.
 // marks: the lines on your face (and on a mask). aura: glow, three flames from back to front, the light inside, and two kinds of sparks.
+const MODE_REST=10;                              // after a mode ends, you wait this many turns before the next one
 const MODES=[
   {id:'oni',name:'Oni mode',charm:'heart',wins:'won',turns:5,attack:2,shout:'The Oni heart burns... ONI MODE!',you:'You are an oni!',mood:'Too angry!',end:'The dark aura fades. You are a ninja again.',
     marks:{skin:'#16060c',mask:'#ff4a3c'},aura:{glow:'#ff1f2b',flames:['#d3121f','#0a0407','#8f0d18'],heart:'#ff3a35',sparks:['#ff4a3c','#0a0407']}},

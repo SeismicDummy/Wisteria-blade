@@ -860,7 +860,7 @@ async function firstHit(opening){
   if(opening=='sneak'){say('Sneak attack! Free hit!');SFX.perfect();await wait(700);await strike(FIRST_HIT.sneak)}
   if(opening=='caught'){say(`${B.f.n} caught you! It hits first!`);SFX.spot();await wait(700);await foeHit(FIRST_HIT.caught,1000)}
   return outcome()}
-const modeButtons=(mode,modes)=>mode?[{n:mode.you,d:`Turns left: ${B.form.left}`,off:1}]:modes.map(({name,attack})=>({n:name,d:`Attack x${attack}, no guard`}));
+const modeButtons=mode=>mode?[{n:mode.you,d:`Turns left: ${B.form.left}`,off:1}]:Modes.worn(S).map(({name,attack})=>({n:name,d:B.form.rest?`Resting. Ready in ${Cooldown.words(B.form.rest)}`:`Attack x${attack}, no guard`,off:B.form.rest}));
 async function changeInto(mode){Modes.transform(B.form,mode);say(mode.shout);SFX.lose();SFX.level();if(!calm)shake=14;for(const color of mode.aura.sparks)burst('hero',color,30);await wait(1100)}
 const newFight=F=>({f:F,hp:F.hp,hx:0,ex:0,hf:0,ff:0,pops:[],fx:[],ring:null,guard:0,die:0,in:0,turn:0,wind:0,cx:0,perfect:false,rest:0,form:Modes.start(),cuts:[],clones:0,swirl:null,spin:0,frozen:0,dark:0,dodge:null,helpers:[],resting:{}});
 const skillNote=(j,F)=>{const left=Cooldown.left(B.resting,j),rest=Cooldown.of(j);if(left)return`Resting. Ready in ${Cooldown.words(left)}`;
@@ -871,7 +871,7 @@ async function battle(F,opening='normal'){
   while(!end){
     B.guard=0;B.perfect=false;Cooldown.nextTurn(B.resting);const frozen=await thaw();let acted=frozen;
     while(!acted){say(B.wind?`${F.n} is winding up a huge attack! Guard!`:'What will you do?');
-      const mode=Modes.active(B.form),modes=Modes.ready(S,B.form),a=await menu($('cmd'),[{n:'Slash',d:'Gives back 2 chi'},{n:'Jutsu',d:'Special moves'},mode?{n:'No guard',d:mode.mood,off:1}:{n:'Guard',d:'Block, +4 chi'},{n:'Item',d:`${S.rice} rice, ${S.tea} tea`},F.dream?{n:'Wake up',d:'End the dream'}:{n:'Escape',d:F.boss?'No escape!':'Smoke bomb',off:F.boss},...modeButtons(mode,modes)]);
+      const mode=Modes.active(B.form),modes=Modes.ready(S,B.form),a=await menu($('cmd'),[{n:'Slash',d:'Gives back 2 chi'},{n:'Jutsu',d:'Special moves'},mode?{n:'No guard',d:mode.mood,off:1}:{n:'Guard',d:'Block, +4 chi'},{n:'Item',d:`${S.rice} rice, ${S.tea} tea`},F.dream?{n:'Wake up',d:'End the dream'}:{n:'Escape',d:F.boss?'No escape!':'Smoke bomb',off:F.boss},...modeButtons(mode)]);
       if(a>4){await changeInto(modes[a-5]);continue}
       if(a==0){say('Stop the ring between the two green circles!');await strike(1);S.mp=Math.min(S.maxmp,S.mp+2);acted=1}
       if(a==1){const l=JUTSU.filter(j=>j.lv<=S.lv);say('Choose a jutsu.');const i=await menu($('cmd'),[...l.map(j=>({n:j.n,d:skillNote(j,F),off:S.mp<j.mp||Cooldown.left(B.resting,j)>0,strong:Elements.beats(j.element,F.element)})),{n:'Back'}]);const j=l[i];if(!j)continue;S.mp-=j.mp;Cooldown.use(B.resting,j);say(j.n+'!');hud();B.jut=1;tween(B,'jut',0,900);
@@ -942,7 +942,7 @@ async function dreamTrip(guide,trips){
   await talk([[guide,'Close your eyes. Think of that place... and sleep.']]);SFX.poof();enter(to.map,to.x,to.y);toast(`You wake up in ${MAP_NAMES[to.map]}.`)}
 /* what bosses say before and after the fight */
 const minutes=()=>{const m=Math.max(1,Math.round(S.time/60));return`${m} minute${m>1?'s':''}`};
-const newMode=({name,charm,attack,turns},news)=>['A new power!',`${news} Wear the ${CHARMS[charm].name} in your inventory to use ${name} once per battle: attack x${attack} for ${turns} turns, but you cannot guard.`];
+const newMode=({name,charm,attack,turns},news)=>['A new power!',`${news} Wear the ${CHARMS[charm].name} in your inventory to use ${name} in battle: attack x${attack} for ${turns} turns, but you cannot guard. Then it rests for ${MODE_REST} turns.`];
 const BOSS_TALK={
   oni:{before:()=>[['Kurogane','WHO LIT MY LANTERNS? A tiny ninja? Ha! I have picked bigger things out of my teeth.']],
     after:()=>[['Kurogane','Impossible... beaten... by someone so... small...'],['Narrator','The oni melts into violet petals. Light pours back into the bamboo grove.'],
