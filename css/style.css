@@ -34,6 +34,7 @@ button small{display:block;font-weight:500;font-size:13px;opacity:.85}
 #fight{min-height:176px}
 #log{margin:0 0 10px;min-height:1.5em;font-weight:700}
 #cmd{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.film :is(#hud,#foe){visibility:hidden}
 #foe{position:fixed;right:12px;top:68px;width:min(260px,56vw);background:#241a3de8;border-radius:12px;padding:8px 12px}
 #fe{float:right;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;color:#1b1430}#fe:empty{display:none}
 #cmd .strong{border-color:var(--gold);background:#5a4522}

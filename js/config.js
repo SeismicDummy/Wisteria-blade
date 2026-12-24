@@ -4,16 +4,17 @@ const PER_LEVEL={hp:8,mp:2,atk:2,def:1};        // gained on every level up
 const TRAINING=[                                 // three of these show up on each level up
   {n:'Sharp edge',d:'+3 attack',k:'atk',v:3},{n:'Tough body',d:'+14 health',k:'hp',v:14},
   {n:'Stone skin',d:'+3 defense',k:'def',v:3},{n:'Calm mind',d:'+6 chi',k:'mp',v:6}];
-const BIG_TRAINING=[{above:50,times:8},{above:30,times:4},{above:15,times:2}]; // the cards give more above these levels, highest first
+const BIG_TRAINING=[{above:100,times:16},{above:50,times:8},{above:30,times:4},{above:15,times:2}]; // the cards give more above these levels, highest first
+// film: the small cutscene before a skill. time: seconds. shout: what stands under the name
 const JUTSU=[
-  {n:'Petal Blade',lv:1,mp:4,m:1.8,hits:1,d:'One strong cut',anim:'petal',element:'flower'},
-  {n:'Healing Breeze',lv:3,mp:6,heal:.45,d:'Get health back'},
-  {n:'Shadow Clones',lv:5,mp:9,m:.95,hits:3,d:'Three quick hits',anim:'clones'},
-  {n:'Wisteria Storm',lv:7,mp:15,m:3.6,hits:1,d:'A giant storm of cuts',anim:'storm',element:'flower'},
-  {n:'Frost Fang',lv:13,mp:18,m:2.3,hits:2,d:'Two icy cuts',anim:'frost',element:'ice'},
-  {n:'Dragon Flame',lv:19,mp:28,m:2.5,hits:3,d:'Three burning cuts',anim:'flame',element:'fire'},
-  {n:'Thunder Step',lv:30,mp:36,m:2.6,hits:4,d:'Four cuts as fast as lightning',anim:'bolt',element:'lightning'},
-  {n:'Phoenix Dance',lv:42,mp:48,m:2.8,hits:5,d:'Your strongest move',anim:'phoenix',element:'fire'}];
+  {n:'Petal Blade',film:{id:'petal',time:1.7,shout:'Bloom!'},lv:1,mp:4,m:1.8,hits:1,d:'One strong cut',anim:'petal',element:'flower'},
+  {n:'Healing Breeze',film:{id:'breeze',time:1.7,shout:'Gentle wind, heal me!'},lv:3,mp:6,heal:.45,d:'Get health back'},
+  {n:'Shadow Clones',film:{id:'clones',time:1.8,shout:'Which one is the real me?'},lv:5,mp:9,m:.95,hits:3,d:'Three quick hits',anim:'clones'},
+  {n:'Wisteria Storm',film:{id:'storm',time:1.9,shout:'Dance, petals!'},lv:7,mp:15,m:3.6,hits:1,d:'A giant storm of cuts',anim:'storm',element:'flower'},
+  {n:'Frost Fang',film:{id:'frost',time:1.9,shout:'Bite, winter!'},lv:13,mp:18,m:2.3,hits:2,d:'Two icy cuts',anim:'frost',element:'ice'},
+  {n:'Dragon Flame',film:{id:'flame',time:2.1,shout:'Roar, dragon of fire!'},lv:19,mp:28,m:2.5,hits:3,d:'Three burning cuts',anim:'flame',element:'fire'},
+  {n:'Thunder Step',film:{id:'bolt',time:2.2,shout:'Too fast to see!'},lv:30,mp:36,m:2.6,hits:4,d:'Four cuts as fast as lightning',anim:'bolt',element:'lightning'},
+  {n:'Phoenix Dance',film:{id:'phoenix',time:2.4,shout:'Rise from the ashes!'},lv:42,mp:48,m:2.8,hits:5,d:'Your strongest move',anim:'phoenix',element:'fire'}];
 // Rest after a skill, in turns: one for every step its strength reaches, so 3 is the most. Strength is power times hits; healing counts as heal times this number.
 const COOLDOWN={steps:[2,3.5,7],healing:10};
 // Multiplayer. A server ID is one of these words and four numbers.
@@ -245,7 +246,7 @@ const MODES=[
   // wear: what changes on you besides the sword
   {id:'angel',name:'Angelic Guide',charm:'starheart',wins:'wonDeep',turns:5,attack:10,shout:'A white wing opens behind you... ANGELIC GUIDE!',you:'You are an angel!',mood:'Too bright!',end:'The wing folds away. You are a ninja again.',
     wear:{hair:'#ffffff',wing:1},clothes:{color:'#ffffff',pulse:1},aura:{glow:'#ffe08a',flames:['#ffcf4a','#ffffff','#ffe9a0'],heart:'#ffffff',sparks:['#ffffff','#ffd75e']},
-    max:{name:'True Angel',attack:13,shout:'A second wing opens under a golden halo... TRUE ANGEL!',you:'You are a true angel!',wear:{hair:'#ffffff',wing:2,halo:1},clothes:{color:'#ffffff',amount:1},air:'warm',
+    max:{name:'True Angel',attack:13,shout:'A second wing opens under a golden halo... TRUE ANGEL!',you:'You are a true angel!',wear:{hair:'#ffffff',eye:'#ffc91f',wing:2,halo:1},clothes:{color:'#ffffff',amount:1},air:'warm',
       aura:{glow:'#ffc24d',flames:['#ffb52e','#fffbe8','#ffe08a'],heart:'#ffffff',sparks:['#fff6d8','#ffb52e']}}}];
 // The cutscene after the last boss. time: seconds. hits: when the big hits land, from 0 (start of the scene) to 1 (end).
 const FINALE=[
@@ -325,7 +326,8 @@ const LOOKS={
     {id:'scarf',name:'Red scarf'}, {id:'flower',name:'Flower'}, {id:'ears',name:'Cat ears'},
     {id:'patch',name:'Eye patch'}, {id:'whiskers',name:'Whiskers'}, {id:'hat',name:'Straw hat'},
     {id:'horns',name:'Oni horns'}, {id:'crown',name:'Crown'}, {id:'headphones',name:'Headphones'},
-    {id:'freckles',name:'Freckles'}, {id:'scar',name:'Scar'}, {id:'bandage',name:'Bandage'}]},
+    {id:'freckles',name:'Freckles'}, {id:'scar',name:'Scar'}, {id:'bandage',name:'Bandage'},
+    {id:'earrings',name:'Sun earrings'}]},
 };
 // Katana upgrades at Tetsu's forge, one after the other. needs is how much of each monster's loot it takes.
 const UPGRADES=[
@@ -353,6 +355,7 @@ const SETTINGS={
   sounds:{tab:'Sound',name:'Sound effects',start:'normal',choices:[{id:'off',name:'Off',value:0},{id:'quiet',name:'Quiet',value:.45},{id:'normal',name:'Normal',value:1},{id:'loud',name:'Loud',value:1.6}]},
   graphics:{tab:'Screen',name:'Graphics',start:'pixel',choices:[{id:'pixel',name:'Pixel art',value:2/3},{id:'chunky',name:'Big pixels',value:1/2},{id:'smooth',name:'Smooth',value:0}]},
   shake:{tab:'Screen',name:'Screen shake',start:'on',choices:[{id:'on',name:'On',value:1},{id:'off',name:'Off',value:0}]},
+  films:{tab:'Screen',name:'Skill cutscenes',start:'on',choices:[{id:'on',name:'On',value:1},{id:'off',name:'Off',value:0}]},
   weather:{tab:'Screen',name:'Falling petals and snow',start:'lots',choices:[{id:'lots',name:'Lots',value:1},{id:'some',name:'A little',value:.35},{id:'off',name:'Off',value:0}]},
   tag:{tab:'Screen',name:'Show your title over your head',start:'on',choices:[{id:'on',name:'On',value:1},{id:'off',name:'Off',value:0}]}};
 // Titles you can earn. done says when you get it, and hero is your save. Make up your own!
