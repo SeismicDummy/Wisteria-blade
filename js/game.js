@@ -682,7 +682,9 @@ const menu=(el,opts)=>new Promise(r=>{el.innerHTML='';opts.forEach((o,i)=>{const
 const DIRS={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
 /* you run while you hold Shift. On a phone, the Run button turns it on and off */
 let runOn=false;const running=()=>!!(keys.run||runOn),setRun=on=>{runOn=on;$('run').setAttribute('aria-pressed',on)};
-const shift=e=>{if(e.code?.startsWith('Shift'))keys.run=e.type=='keydown'?1:0};addEventListener('keydown',shift);addEventListener('keyup',shift);$('run').onclick=()=>{SFX.ok();setRun(!runOn);$('run').blur()};
+const shift=e=>{if(e.code?.startsWith('Shift'))keys.run=e.type=='keydown'?1:0};addEventListener('keydown',shift);addEventListener('keyup',shift);
+/* Run works the moment a finger lands: phones send no click while another finger is on the arrows. A click without a touch (detail 0) comes from the keyboard */
+const tapRun=()=>{SFX.ok();setRun(!runOn);$('run').blur()};$('run').onpointerdown=e=>{if(!e.button)tapRun()};$('run').onclick=e=>{if(!e.detail)tapRun()};
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName=='INPUT'&&e.code!='Escape')return;const k=DIRS[e.code],go=e.code=='Space'||e.code=='Enter'||e.code=='KeyE';
   if(menuEl&&(k||go)){e.preventDefault();const b=btns(),i=b.indexOf(document.activeElement);if(k&&menuEl.classList.contains('panel'))hop(k);else if(k)b[(i+(k=='r'||k=='d'?1:-1)+b.length)%b.length]?.focus();else if(!e.repeat)(b[i]||b[0])?.click();return}
   if(B?.dodge&&(k=='l'||k=='r')){e.preventDefault();if(!e.repeat)sidestep(k=='l'?-1:1);return}
@@ -973,7 +975,7 @@ async function changeInto(chosen){const{mode,unlocked}=Modes.practice(S,chosen),
   if(unlocked){say(`Mastery ${MASTERY.max}! Something inside you wakes up...`);rumble(12);for(const color of mode.aura.sparks)burst('hero',color,20);await wait(1500)}
   Modes.transform(B.form,mode);say(mode.shout);SFX.lose();SFX.level();if(!calm)shake=unlocked?24:14;B.air=0;if(mode.air)tween(B,'air',1,900);
   for(const color of mode.aura.sparks)burst('hero',color,unlocked?60:30);if(unlocked)pop('hero','True form!','#ffe14d');else if(mode==chosen)pop('hero',`Mastery ${mastery}/${MASTERY.max}`,'#ffe14d');await wait(unlocked?2000:1100)}
-const newFight=F=>({f:F,hp:F.hp,hx:0,ex:0,hf:0,ff:0,pops:[],fx:[],ring:null,guard:0,die:0,in:0,turn:0,wind:0,cx:0,perfect:false,rest:0,form:Modes.start(),cuts:[],clones:0,swirl:null,spin:0,frozen:0,dark:0,dodge:null,helpers:[],resting:{},air:0,film:null});
+const newFight=F=>({f:F,hp:F.hp,hx:0,ex:0,hf:0,ff:0,pops:[],fx:[],ring:null,guard:0,die:0,in:0,turn:0,wind:0,cx:0,perfect:false,rest:0,form:Modes.start(),cuts:[],clones:0,ghosts:{},swirl:null,spin:0,frozen:0,dark:0,dodge:null,helpers:[],resting:{},air:0,film:null});
 const skillNote=(j,F)=>{const left=Cooldown.left(B.resting,j),rest=Cooldown.of(j);if(left)return`Resting. Ready in ${Cooldown.words(left)}`;
   return`${j.mp} chi${rest?`, rests ${Cooldown.words(rest)}`:''}. ${Elements.beats(j.element,F.element)?'Super strong! '+Elements.why(j.element,F.element):j.d}`};
 async function battle(F,opening='normal'){
@@ -1301,8 +1303,8 @@ function strands(n,len){for(let i=0;i<n;i++){const x=(i+.5)*W/n+Math.sin(now*.8+
 function titleScreen(){const gy=H*.8,s=clamp(H/420,.9,2);sky(gy,'#3b2470','#e58ca8',['#8a5a9e','#5b3d7f']);row(gy+14,s*1.5,true,.2);P2('#2b1f4a',gy);X.save();X.translate(W*(W>700?.74:.8),gy+12);const t=s*1.25;X.scale(t,t);X.drawImage(sprite('wis',330,300,q=>{q.translate(165,278);wisteria(q,1.55)}),-165*.7,-278*.7,330*.7,300*.7);X.restore();X.save();X.translate(W*(W>700?.3:.27),gy+8);X.scale(1.3,1.3);torii(X,s*.85);X.restore();paint(X,{art:'hero'},W*.5,gy+30,s*1.5,3,0);strands(Math.ceil(W/30),H*.34);drawPetals(X)}
 const P2=(col,gy)=>{X.fillStyle=col;X.beginPath();X.moveTo(0,gy+10);X.quadraticCurveTo(W/2,gy-26,W,gy+10);X.lineTo(W,H);X.lineTo(0,H);X.fill()};
 /* copies of the hero. The ones standing lower are nearer, so they are drawn in front */
-function drawClones(front,hx,ex,y,s){CLONES.forEach(({home},i)=>{if(home[1]>0!=front)return;const p=Clones.place(i,B.hx);X.save();X.globalAlpha=B.clones*.8;X.translate(hx+(ex-hx)*p.x,y+p.y*s*.8);if(p.flip)X.scale(-1,1);
-  paint(X,{art:'hero',mode:Modes.active(B.form),swing:B.hx?B.swing??0:null},0,0,s*1.1*(.6+.4*B.clones),3,B.hx?now+i:0);X.restore()})}
+function drawClones(front,hx,ex,y,s){CLONES.forEach(({home},i)=>{if(home[1]>0!=front)return;const p=Clones.place(i,B.hx);X.save();X.translate(hx+(ex-hx)*p.x,y+p.y*s*.8);if(p.flip)X.scale(-1,1);
+  ghost(0,0,s*1.1*(.6+.4*B.clones),{swing:B.hx?Math.round((B.swing??0)*4)/4:null},B.clones*.6,true);X.restore()})}
 /* sword cuts: a bright curved blade shape that sweeps across the monster */
 function drawCuts(x,y,s,dt){B.cuts=Cuts.update(B.cuts,dt);for(const cut of B.cuts){if(cut.time<cut.wait)continue;const p=Cuts.progress(cut),ease=v=>1-(1-clamp(v,0,1))**3,a=-1+2*ease((p-.35)/.65),b=-1+2*ease(p/.45),len=46*s*cut.size;
   const blade=(w,col)=>{X.fillStyle=col;X.beginPath();for(let i=0;i<=28;i++){const k=i<=14?i/14:(28-i)/14,u=a+(b-a)*k,side=i<=14?-1:.35;X.lineTo(u*len,-len*.3*(1-u*u)+side*w*Math.sin(k*Math.PI))}X.fill()};
@@ -1369,8 +1371,9 @@ async function skillFilm(jutsu){
   await Promise.race([tween(B.film,'k',1,jutsu.film.time*1000),skipped]);over=true;press=null;B.film=null;document.body.classList.remove('film')}
 const heroFilm=(x,y,s,more={})=>{const mode=Modes.active(B.form);X.save();X.translate(x,y);paint(X,{art:'hero',mode,aura:!!mode,wide:1,...more},0,0,s,3,more.flying==null?0:1);X.restore()};
 /* a see-through copy of you. It is drawn once and then used again, because drawing five ninjas for every picture is slow */
-const ghost=(x,y,s,more,alpha)=>{const{side,up,down}=WIDE,all=B.film.ghosts??={},key=JSON.stringify(more);if(!all[key]){const k=X.getTransform().a*s,g=all[key]=canvas(Math.ceil(side*2*k),Math.ceil((up+down)*k)),c=g.getContext('2d'),mode=Modes.active(B.form);c.setTransform(k,0,0,k,side*k,up*k);paint(c,{art:'hero',mode,aura:!!mode,wide:1,...more},0,0,1,3,more.flying==null?0:1)}
-  X.save();X.globalAlpha=alpha;X.drawImage(all[key],x-side*s,y-up*s,side*2*s,(up+down)*s);X.restore()};
+const ghost=(x,y,s,more,alpha,blurry)=>{const{side,up,down}=WIDE,mode=Modes.active(B.form),all=B.ghosts,key=JSON.stringify([more,blurry,mode?.name]);if(!all[key]){const k=blurry?GHOST_BLUR:X.getTransform().a*s,g=all[key]=canvas(Math.ceil(side*2*k),Math.ceil((up+down)*k)),c=g.getContext('2d');c.setTransform(k,0,0,k,side*k,up*k);paint(c,{art:'hero',mode,aura:!!mode,wide:1,...more},0,0,1,3,more.flying==null?0:1)}
+  X.save();X.globalAlpha*=alpha;X.imageSmoothingEnabled=true;X.drawImage(all[key],x-side*s,y-up*s,side*2*s,(up+down)*s);X.restore()};
+const GHOST_BLUR=.55;                           // a blurry copy is a tiny picture made big again. Smaller is blurrier
 const rays=(x,y,col,n=22)=>{X.save();X.translate(x,y);X.fillStyle=col;const far=Math.hypot(W,H);for(let i=0;i<n;i++){const a=i*TAU/n+seed(i)*.2,w=.03+seed(i+5)*.045,near=far*(.2+.12*seed(i+(calm?0:Math.floor(now*9))));X.beginPath();X.moveTo(Math.cos(a)*near,Math.sin(a)*near);X.lineTo(Math.cos(a-w)*far,Math.sin(a-w)*far);X.lineTo(Math.cos(a+w)*far,Math.sin(a+w)*far);X.fill()}X.restore()};
 /* petals, snow or sparks that fly around in circles */
 const whirl=(n,x,y,wide,high,cols,size,speed=1)=>{for(let i=0;i<n;i++){const h=seed(i),a=i*2.4+(calm?0:now*speed*(2+seed(i+4))),r=.35+.65*h;X.save();X.translate(x+Math.cos(a)*wide*r,y-high*(h-.5)+Math.sin(a)*wide*.22*r);X.rotate(a*1.700);E(X,cols[i%cols.length],0,0,size*(.7+seed(i+8)*.7),size*.5);X.restore()}};
@@ -1397,7 +1400,7 @@ const FILMS={
     glow(X,x,y-40*s,130*s*part(k,.05,.5)+1,'#d9ffb0bb');for(let i=0;i<4;i++){const u=((calm?.5:now*.7)+i/4)%1;X.globalAlpha=(1-u)*part(k,.05,.3);X.strokeStyle='#d6ffc9';X.lineWidth=3.500*s;X.beginPath();X.ellipse(x,y-u*105*s,(52-u*14)*s,13*s,0,0,TAU);X.stroke()}X.globalAlpha=1;
     heroFilm(x,y-(calm?0:Math.sin(now*3)*3*s)-8*s*part(k,.2,.6),s*1.500,{cheer:part(k,.25,.5)});whirl(26,x,y-45*s,W*.36,gy*.85,['#9cf0a8','#4fae6b','#eaffd0'],6*s,.6);for(let i=0;i<9;i++){const u=((calm?.5:now*.6)+seed(i))%1,px=x+(seed(i+3)-.5)*150*s,py=y-u*125*s;X.globalAlpha=Math.min(1,u*5,(1-u)*3)*part(k,.2,.4);RR(X,'#eaffd0',px-6*s,py-2*s,12*s,4*s,s);RR(X,'#eaffd0',px-2*s,py-6*s,4*s,12*s,s)}X.globalAlpha=1}},
   clones:{dark:'#120e24',light:'#5a4a94',ray:'#c9b0ff33',draw(k,{x,y,s}){
-    for(const[i,[dx,dy,size]]of[[-62,-16,1.200],[64,-16,1.200],[-34,-30,1.050],[36,-30,1.050]].entries()){const from=.12+i*.11,out=1-(1-part(k,from,from+.14))**2;if(out>0){ghost(x+dx*s*out,y+dy*s*out,s*size,{swing:.05},.45+.4*out);const puff=part(k,from+.05,from+.4);if(puff<1)for(let j=0;j<7;j++){X.globalAlpha=(1-puff)*.8;E(X,j%2?'#c9c4d8':'#9a90b8',x+dx*s+Math.cos(j)*puff*34*s,y+(dy-34)*s+Math.sin(j*2)*puff*30*s,(16-puff*7)*s)}X.globalAlpha=1}}
+    for(const[i,{film:[dx,dy,size]}]of CLONES.entries()){const from=.12+i*.11,out=1-(1-part(k,from,from+.14))**2;if(out>0){ghost(x+dx*s*out,y+dy*s*out,s*size,{swing:.05},.6*out,true);const puff=part(k,from+.05,from+.4);if(puff<1)for(let j=0;j<7;j++){X.globalAlpha=(1-puff)*.8;E(X,j%2?'#c9c4d8':'#9a90b8',x+dx*s+Math.cos(j)*puff*34*s,y+(dy-34)*s+Math.sin(j*2)*puff*30*s,(16-puff*7)*s)}X.globalAlpha=1}}
     heroFilm(x,y,s*1.500,{swing:part(k,.62,.78)||.05})}},
   storm:{dark:'#1d1040',light:'#7a4fc4',ray:'#e9dbff44',draw(k,{x,y,s,gy}){
     strands(Math.ceil(W/34),gy*.42*part(k,0,.3));const up=part(k,.1,.55),cx=x+W*.3;for(let i=0;i<15;i++){const u=i/14;if(u>up)break;const r=(12+u*u*92)*s,sway=calm?0:Math.sin(now*4+u*5)*12*s*u;X.globalAlpha=.75;X.strokeStyle=['#7a4fc4','#bd9cf3','#e9dbff'][i%3];X.lineWidth=(6+u*6)*s;X.beginPath();X.ellipse(cx+sway,y-u*gy*.92,r,r*.24,0,(calm?0:now*9)+i,(calm?0:now*9)+i+4.600);X.stroke()}X.globalAlpha=1;

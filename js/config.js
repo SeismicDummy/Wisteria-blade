@@ -10,7 +10,7 @@ const JUTSU=[
   {n:'Petal Blade',film:{id:'petal',time:1.7,shout:'Bloom!'},lv:1,mp:4,m:1.8,hits:1,d:'One strong cut',anim:'petal',element:'flower'},
   {n:'Healing Breeze',film:{id:'breeze',time:1.7,shout:'Gentle wind, heal me!'},lv:3,mp:6,heal:.45,d:'Get health back'},
   {n:'Shadow Clones',film:{id:'clones',time:1.8,shout:'Which one is the real me?'},lv:5,mp:9,m:.95,hits:3,d:'Three quick hits',anim:'clones'},
-  {n:'Wisteria Storm',film:{id:'storm',time:1.9,shout:'Dance, petals!'},lv:7,mp:15,m:3.6,hits:1,d:'A giant storm of cuts',anim:'storm',element:'flower'},
+  {n:'Wisteria Storm',film:{id:'storm',time:1.9,shout:'Dance, petals!'},lv:7,mp:15,m:2.88,hits:2,d:'Two giant storms of cuts',anim:'storm',element:'flower'},
   {n:'Frost Fang',film:{id:'frost',time:1.9,shout:'Bite, winter!'},lv:13,mp:18,m:2.3,hits:2,d:'Two icy cuts',anim:'frost',element:'ice'},
   {n:'Dragon Flame',film:{id:'flame',time:2.1,shout:'Roar, dragon of fire!'},lv:19,mp:28,m:2.5,hits:3,d:'Three burning cuts',anim:'flame',element:'fire'},
   {n:'Thunder Step',film:{id:'bolt',time:2.2,shout:'Too fast to see!'},lv:30,mp:36,m:2.6,hits:4,d:'Four cuts as fast as lightning',anim:'bolt',element:'lightning'},
@@ -224,7 +224,7 @@ const CUTS={
   miss:{color:'#8d89a6',size:.6,angles:[-.7]}};
 const PERFECT_CUT={color:'#ffd23f',size:1.6,angle:.15};
 // Shadow clones: where each one stands (home) and where it attacks from. x: 0 is you, 1 is the monster. y: up is below 0
-const CLONES=[{home:[-.19,-16],attack:[.74,10]},{home:[.2,-16],attack:[1.2,2]},{home:[.27,16],attack:[.96,-74]},{home:[.42,-2],attack:[.66,-34]}];
+const CLONES=[{home:[-.19,-16],attack:[.74,10],film:[-62,-16,1.2]},{home:[.2,-16],attack:[1.2,2],film:[64,-16,1.2]}]; // film: the place in the cutscene, and the size
 // Modes you win from the bosses. attack: 2 means double. You can use one while you wear its charm. wins: beating this boss gives you the charm.
 // marks: the dark mark across your face: its shape, its color, and its color on a mask. aura: glow, three flames from back to front, the light inside, and two kinds of sparks.
 const MODE_REST=10;                              // after a mode ends, you wait this many turns before the next one
