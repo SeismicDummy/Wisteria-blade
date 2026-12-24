@@ -16,7 +16,10 @@ const newest = async request => {
   const cache = await caches.open(CACHE), key = request.mode === 'navigate' ? PAGE : request;
   const saved = await cache.match(key, { ignoreSearch: true });
   try {
-    const answer = await fetch(request, saved ? { signal: AbortSignal.timeout(PATIENCE) } : {});
+    // no-cache: always ask the website for something newer. GitHub lets browsers keep files for ten minutes.
+    // Browsers refuse this option on the request of a whole page, so a page needs its address instead.
+    const what = request.mode === 'navigate' ? request.url : request;
+    const answer = await fetch(what, { cache: 'no-cache', ...(saved && { signal: AbortSignal.timeout(PATIENCE) }) });
     if (answer.ok) await cache.put(key, answer.clone());
     return answer.ok ? answer : saved || answer;
   } catch (error) {
