@@ -4,13 +4,13 @@ const Hero = (() => {
 
   const create = () => ({
     lv: 1, xp: 0, hp: START.hp, mp: START.mp, maxhp: START.hp, maxmp: START.mp, atk: START.atk, def: START.def,
-    gold: 10, rice: 2, tea: 1, sword: 0, swords: [0], cloak: 0, cloakOn: 0, charm: '', charm2: '', charmSlot: 0, charms: [], loot: {}, mochi: 0, mochiLv: 1, wonSnow: 0, seenSnow: 0, wonFire: 0, seenFire: 0, wonDeep: 0, seenDeep: 0, title: 'young', titles: ['young'],
-    map: 'town', x: 12.5, y: 9.6, dead: [], lit: [], open: [], quest: 0, won: 0, time: 0, perf: 0, dojo: {}, dojoAdded: {}, practice: {}, faced: [], forge: 0, quests: {}, mastery: {},
+    gold: 10, rice: 2, tea: 1, sword: 0, swords: [0], cloak: 0, cloakOn: 0, charm: '', charm2: '', charmSlot: 0, charms: [], loot: {}, mochi: 0, mochiLv: 1, wonSnow: 0, seenSnow: 0, wonFire: 0, seenFire: 0, wonDeep: 0, seenDeep: 0, seenCity: 0, title: 'young', titles: ['young'],
+    map: 'town', x: 12.5, y: 9.6, dead: [], lit: [], open: [], quest: 0, won: 0, time: 0, perf: 0, dojo: {}, dojoAdded: {}, practice: {}, faced: [], forge: 0, quests: {}, mastery: {}, name: '', called: '',
   });
 
   /* Saves made before the inventory existed do not have the newer fields, so fill them in. */
   const fromSave = save => ({
-    ...create(), ...save,
+    ...create(), ...save, ...Names.read(save),
     swords: save.swords || (save.sword ? [0, save.sword] : [0]),
     cloakOn: save.cloakOn ?? save.cloak ?? 0,
     charms: [...new Set([...(save.charms || []), ...MODES.filter(({ wins }) => save[wins]).map(({ charm }) => charm)])],

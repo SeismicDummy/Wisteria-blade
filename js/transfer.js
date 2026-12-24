@@ -6,7 +6,7 @@ const Transfer = (() => {
 
   /* A save only has numbers and simple words. Anything else did not come from the game. */
   const simple = value => {
-    if (typeof value === 'string') return /^[\w .,'-]*$/.test(value);
+    if (typeof value === 'string') return /^[\p{L}\p{M}\p{N}_ .,'-]*$/u.test(value);
     if (value && typeof value === 'object') return Object.entries(value).every(([key, inside]) => simple(key) && simple(inside));
     return true;
   };

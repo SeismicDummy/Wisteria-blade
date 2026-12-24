@@ -24,10 +24,13 @@ const NICKNAMES={first:['Brave','Sleepy','Sneaky','Speedy','Lucky','Fluffy','Mig
 const GREETINGS=[{id:'hi',text:'Hi!'},{id:'help',text:'Help me fight!'},{id:'follow',text:'Follow me!'},{id:'wait',text:'Wait for me!'},{id:'nice',text:'Nice one!'},{id:'bye',text:'Bye bye!'}];
 const HELP={power:.5,reach:5,most:3};            // friends in battle. power: .5 is half your attack. reach: how close they must stand, in map squares
 const MAP_NAMES={town:'the wisteria village',dungeon:'the bamboo grove',village:'Snowbell Village',snow:'the Snowy Mountains',emberfall:'Emberfall Village',volcano:'the volcanoes',dojo:'a dojo',icedojo:'a dojo',firedojo:'a dojo',
-  trail:'the quiet path',hollow:'Glowmoss Village',deep:'the Underground',cavedojo:'a dojo',caveinn:'the Moss Inn',caveshop:'the cave shop',cavehome:'a cave house'};
+  trail:'the quiet path',hollow:'Glowmoss Village',deep:'the Underground',cavedojo:'a dojo',caveinn:'the Moss Inn',caveshop:'the cave shop',cavehome:'a cave house',ropecave:'the rope cave',city:'Hoshizora City'};
 // Villagers greet you. close: how near you must be. time: seconds one hello takes. gap: seconds before somebody else may start.
 // forget: seconds you must be away before they greet you again
 const WELCOME={close:2.8,time:3,gap:2.4,forget:6};
+// Your name: the most letters it can have, and what villagers say with it
+const NAME_LENGTH=14;
+const NAMED_HELLOS=['Hi, {you}!','{you}! Good to see you!','Hello, {you}!'];
 const HELLOS={
   elder:{move:'bow',says:['Ah, my young ninja!','Good to see you!','The wisteria missed you.']},
   smith:{move:'wave',says:['Hey there! Need a sword?','Hot steel, fresh today!','Welcome, welcome!']},
@@ -56,6 +59,13 @@ const HELLOS={
   sumi:{move:'cheer',says:['A visitor! How lovely!','Come in, come in!','Hello, dear!']},
   dot:{move:'jump',says:['Hi! Want to play?','You came to my house!','Boo! Haha!']},
   master:{move:'bow',says:['Ready to train?','Welcome to my dojo.','Show me your spirit!']},
+  aoi:{move:'bow',says:['Welcome to our city!','Trains are always on time!','Do you need help?']},
+  ken:{move:'wave',says:['Welcome! Come on in!','Hot buns, just ready!','Open all day, all night!']},
+  yui:{move:'bow',says:['Good evening! A room?','Our beds are so soft!','You look tired, dear.']},
+  haru:{move:'cheer',says:['Ramen! Hot ramen!','Extra egg for you!','Hey! Are you hungry?']},
+  riku:{move:'jump',says:['Whoa! Cool costume!','Is that sword REAL?','I got the high score!']},
+  sora:{move:'wave',says:['Can I take a photo?','Your outfit is amazing!','Hi! Nice cat!']},
+  mori:{move:'bow',says:['Look left and right!','Please use the crossing.','Good evening!']},
   dreamer:{move:'wave',says:['I dreamed you would come.','Hello, sleepy ninja.','Breathe in... hello!']}};
 // What villagers also say after you beat the boss of their village
 const THANKS={
@@ -74,7 +84,12 @@ const DREAM_SPOTS=[
   {map:'emberfall',name:'Emberfall Village',note:'Warm and cozy',known:'seenFire',x:12.5,y:10},
   {map:'volcano',name:'Volcanoes',note:'Watch out for lava',known:'seenFire',x:1.6,y:15},
   {map:'hollow',name:'Glowmoss Village',note:'Soft moss, no sun',known:'seenDeep',x:12.5,y:10},
-  {map:'deep',name:'The Underground',note:'Bring your courage',known:'seenDeep',x:1.6,y:20}];
+  {map:'deep',name:'The Underground',note:'Bring your courage',known:'seenDeep',x:1.6,y:20},
+  {map:'ropecave',name:'The rope cave',note:'Behind the last boss',known:'wonDeep',x:3,y:6.9},
+  {map:'city',name:'Hoshizora City',note:'So many lights!',known:'seenCity',x:18.6,y:15.4}];
+// The city above the rope cave. lanes: y is where the wheels are, dir 1 drives right. see: how far ahead a driver looks. gap: space between cars. out: how far they drive off the map
+const CITY={width:46,lanes:[{y:11.7,dir:1},{y:13.6,dir:-1}],speed:5,see:3.6,gap:3.4,out:3};
+const CARS=[{lane:0,x:4,kind:'taxi'},{lane:0,x:17,kind:'van'},{lane:0,x:33,kind:'pink'},{lane:1,x:9,kind:'mint'},{lane:1,x:28,kind:'taxi'},{lane:1,x:41,kind:'white'}];
 // Special moves of the bosses. power: how hard each hit is (1 is a normal attack). speed: ms you have to react, bigger is easier.
 const BOSS_MOVES={
   spin:{name:'Spinning Club',hint:'Block all three!',power:.5,speed:[950,790,640]},
@@ -198,7 +213,8 @@ const CHARMS={ // you can wear one at a time
   glowdust:{name:'Glow dust charm',atk:34},sporecap:{name:'Mushroom charm',def:34},echo:{name:'Echo charm',maxmp:80},jelly:{name:'Jelly charm',maxhp:260},
   web:{name:'Silk charm',atk:20,def:20},lure:{name:'Little lantern charm',atk:42},drill:{name:'Digger charm',atk:46},zap:{name:'Spark ring',atk:24,maxmp:60},
   hush:{name:'Whisper charm',def:24,maxmp:70},tide:{name:'Tide charm',def:30,maxhp:200},rune:{name:'Rune charm',def:52},prism:{name:'Prism charm',atk:36,def:30,maxhp:150},
-  starheart:{name:'Heart of the stars',atk:70,def:50,maxhp:400},firefly:{name:'Firefly charm',atk:32,def:26,maxhp:180},moss:{name:'Moss charm',atk:26,def:26,maxhp:160}};
+  starheart:{name:'Heart of the stars',atk:70,def:50,maxhp:400},firefly:{name:'Firefly charm',atk:32,def:26,maxhp:180},moss:{name:'Moss charm',atk:26,def:26,maxhp:160},neon:{name:'Neon charm',atk:48,def:40,maxhp:320}};
+const NEON_PRICE=30000;                         // Ken sells the Neon charm in Hoshizora City
 const MOSS_PRICE=4000;                          // Sabi sells the Moss charm in Glowmoss Village
 const CHARM_SLOT_PRICE=10000;                   // Sabi sells one extra charm slot, one time only
 const PHOENIX_PRICE=1200;                       // Kazan sells the Phoenix charm in Emberfall

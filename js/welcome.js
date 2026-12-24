@@ -5,7 +5,7 @@ const Welcome = (() => {
 
   const linesFor = ({ id }, hero) => {
     const thanks = THANKS[hero.map];
-    return [...HELLOS[id].says, ...(thanks && hero[thanks.after] ? thanks.says : [])];
+    return [...HELLOS[id].says.map(line => Names.speak(line, hero)), ...Names.hellos(hero), ...(thanks && hero[thanks.after] ? thanks.says : [])];
   };
 
   /* Call this while you walk. Returns the villager who starts to greet you now, or null.

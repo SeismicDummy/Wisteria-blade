@@ -8,6 +8,7 @@ const World = (() => {
   const snowOpen = hero => !!hero.won && hero.lv >= SNOW_LEVEL;
   const fireOpen = hero => !!hero.wonSnow;
   const deepOpen = hero => !!hero.wonFire;
+  const caveOpen = hero => !!hero.wonDeep;       // the wall behind the last boss falls down
   const holeOpen = ({ map, seenDeep }) => map === 'trail' && !!seenDeep; // the ground breaks once, and the hole stays
   const falls = hero => hero.map === 'trail' && hero.x > FALL_AT && !holeOpen(hero);
   const inHole = (hero, x, y) => holeOpen(hero) && Math.hypot((x - HOLE.x) / HOLE.wide, (y - HOLE.y) / HOLE.high) < 1;
@@ -26,7 +27,8 @@ const World = (() => {
     volcano: { left: { map: 'emberfall', x: 28.2, y: 10 }, right: { map: 'trail', x: 1.6, y: 7 }, end: 47.4 },
     trail: { left: { map: 'volcano', x: 46, y: 15 } },
     hollow: { right: { map: 'deep', x: 1.6, y: 20 }, end: 29.4 },
-    deep: { left: { map: 'hollow', x: 28.2, y: 10 } },
+    deep: { left: { map: 'hollow', x: 28.2, y: 10 }, right: { map: 'ropecave', x: 1.6, y: 6.9 }, end: 71.4 },
+    ropecave: { left: { map: 'deep', x: 70, y: 20 } },
     cavedojo: { bottom: { map: 'hollow', x: 6, y: 15.5 } },
     caveinn: { bottom: { map: 'hollow', x: 7, y: 8.6 } },
     caveshop: { bottom: { map: 'hollow', x: 23, y: 8.6 } },
@@ -49,9 +51,16 @@ const World = (() => {
     if (map === 'hollow' || /^cave/.test(map)) return 'Go east from Glowmoss Village into the Underground.';
     return seenDeep ? 'The Underground is waiting. Climb down the rope behind Infernos, or ask a dream guide.' : 'A quiet path is open behind Infernos, in the far east of the volcanoes.';
   };
+  const toCity = ({ map, seenCity }) => {
+    if (map === 'city') return 'Explore Hoshizora City. Talk to everybody!';
+    if (map === 'ropecave') return 'Climb up the rope. There is light up there!';
+    if (seenCity) return 'Every world is safe, even the one below. Explore as long as you like!';
+    if (map === 'deep') return 'The wall behind the last boss fell down. Follow the light in the far east!';
+    return 'A new path is open behind the last boss of the Underground. A dream guide can take you there!';
+  };
   const goal = hero => {
     if (/dojo/.test(hero.map)) return 'Train with the master. Every set makes you stronger!';
-    if (hero.wonDeep) return 'Every world is safe, even the one below. Explore as long as you like!';
+    if (hero.wonDeep) return toCity(hero);
     if (hero.wonFire) return underground(hero);
     const { best } = FOES.infernos;
     if (hero.wonSnow && hero.map === 'emberfall') return `Take the east gate to the volcanoes. Infernos is best at level ${best}.`;
@@ -71,5 +80,5 @@ const World = (() => {
   const hides = ({ x, y, fromY = 0, deep = 3.2 }, hero) =>
     hero.y < y - fromY && hero.y > y - deep && Math.abs(hero.x - x) < 2.4;
 
-  return { trips, spawnId, afterRest, snowOpen, fireOpen, deepOpen, falls, holeOpen, inHole, nextBoss, wakeUp, goal, leave, hides };
+  return { trips, spawnId, afterRest, snowOpen, fireOpen, deepOpen, caveOpen, falls, holeOpen, inHole, nextBoss, wakeUp, goal, leave, hides };
 })();

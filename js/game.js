@@ -462,6 +462,10 @@ function cat(c){const fur='#2c2836',w=Math.sin(now*2)*4;E(c,'#0004',0,0,14,5);c.
 /* ---------- maps ---------- */
 const grid=(w,h,ch)=>Array.from({length:h},()=>Array(w).fill(ch)),fill=(g,ch,x,y,x2,y2)=>{for(let j=y;j<=y2;j++)for(let i=x;i<=x2;i++)g[j][i]=ch};
 const MAPS={};
+/* a ball of pure chi that floats over a stone bowl, with little lights around it */
+const chiOrb=c=>{const t=calm?0:now,y=-44+Math.sin(t*1.8)*4,spark=front=>{for(let i=0;i<5;i++){const a=t*1.7+i*TAU/5;if(Math.sin(a)>0==front)E(c,'#d6f2ff',Math.cos(a)*27,y+Math.sin(a)*8,2.600)}};
+  E(c,'#0005',0,1,24,8);P(c,'#2b1a22','M-21 -15 L21 -15 L13 2 L-13 2Z');P(c,'#7d6562','M-19 -14 L19 -14 L11 0 L-11 0Z');E(c,'#92796f',0,-14,20,6);E(c,'#1f3f7a',0,-14,15,4);
+  spark(false);glow(c,0,y,36,'#6fc4ffcc');E(c,'#1d5fc4',0,y,17);E(c,'#3f9ff0',-1,y-1,14.500);E(c,'#8fdcff',-3,y-3,9.500);E(c,'#fff',-5,y-6,4,3);L(c,'#d6f2ff',1.800,`M-9 ${y+6|0} Q0 ${y+13|0} 10 ${y+3|0}`);spark(true)};
 /* a dojo room: the floor and walls are one picture, and each training has its own corner */
 const boulder=c=>{E(c,'#0003',0,1,30,8);P(c,'#8d89a6','M-28 -6 Q-34 -30 -16 -42 Q4 -52 22 -38 Q34 -22 26 -4 Q0 6 -28 -6Z');P(c,'#6d6988','M8 -46 Q34 -36 30 -18 Q30 -6 26 -4 Q14 2 2 1 Q24 -18 8 -46Z');L(c,'#5b5774',2.5,'M-14 -30 L-6 -22 L-10 -12 M10 -28 L4 -20');RR(c,'#f5ead2',-30,-26,60,6,3);P(c,'#fff','M-12 -23 l4 12 l4 -12z M4 -23 l4 12 l4 -12z')};
 const cushion=c=>{E(c,'#0003',0,2,30,9);E(c,'#4a3a8a',0,-3,28,10);E(c,'#6f5ac0',0,-6,26,8);E(c,'#ffd98a',0,-6,4,2)};
@@ -539,7 +543,7 @@ addLava(MAPS.emberfall);
   MAPS.volcano={g,w:48,h:30,fire:1,things:[
     {id:'deepgate',x:46.4,y:16,big:1,verb:'Look',r:1.9,draw:c=>{torii(c);if(!World.deepOpen(S)){P(c,'#54393f','M-36 0 Q-40 -40 -20 -58 Q4 -80 20 -60 Q40 -44 36 0Z');P(c,'#3a262f','M12 -66 Q40 -44 36 0 L10 0 Q24 -34 12 -66Z')}}},
     {x:2,y:15.9,big:1,draw:torii},...[[13.4,3.7,'meal'],[4.8,26.4,'gold3'],[27.6,2.8,'sword4'],[27.6,26.9,'meal']].map(([x,y,l],i)=>({id:'ch'+(20+i),x,y,loot:l,verb:'Open',solid:1,draw:c=>chest(c,S.open.includes(20+i)),ci:20+i})),
-    {id:'spring',x:18.8,y:18.5,verb:'Drink',solid:1,glow:()=>1,gc:'#7cc8ff66',draw:c=>{E(c,'#5f4d58',0,-3,25,12);E(c,'#7cc8ff',0,-5,19,8);E(c,'#d9f3ff',-5,-7,5,2)}},
+    {id:'chiorb',x:18.8,y:18.5,verb:'Touch',solid:1,glow:()=>1,gc:'#5fb4ffaa',draw:chiOrb},
     {id:'firesign',x:30.4,y:13.7,verb:'Read',solid:1,draw:c=>{E(c,'#0003',0,0,14,5);RR(c,'#3a262f',-3,-34,6,34,2);RR(c,'#6b4638',-24,-50,48,24,3);L(c,'#ff9b3c',2.500,'M-15 -41 H15 M-15 -34 H8')}},
     ...[[33,13],[33,16.9],[39,10],[39,19.8]].map(p=>brazier(...p))]};addLava(MAPS.volcano);}
 { const g=grid(45,30,'#'),F=(...a)=>fill(g,'.',...a);
@@ -600,8 +604,78 @@ const caveDoor=(to,x,y,verb)=>({id:'door',to,x,y,verb,draw:()=>{}});
     oldStone(20.4,16.4,'Then the thing that sleeps under the caves woke up. It was hungry, but not for food. It eats light.'),
     oldStone(37.6,16.4,'It ate the First Star. It ate the fires. Nobody remembers its name, because it ate that too.'),
     oldStone(55.6,16.4,'One day, somebody will fall from the world above, and still have light inside. The dark will be afraid.'),
-    {id:'deepsign',x:58.6,y:18.5,verb:'Read',solid:1,glow:()=>1,gc:'#4ff0dc44',draw:mossSign},...[[5,18],[13.6,17.4],[42.4,18.4],[58.6,21.6],[61.2,18],[61.2,21.4]].map(p=>mossLamp(...p))]};addLava(MAPS.deep,'w',.8);F(58,18,59,18);F(58,21,59,21)}
-const open=(m,x,y)=>{const c=MAPS[m].g[y]?.[x];if(m=='volcano'&&x>=46&&!World.deepOpen(S))return 0;if(m=='dungeon'&&x==28&&(y==12||y==13)&&S.lit.length<3)return 0;if(m=='dungeon'&&x>=38&&!World.snowOpen(S))return 0;if(m=='snow'&&x>=44&&!World.fireOpen(S))return 0;return c=='.'||c==','||c=='i'};
+    {id:'lightgate',x:70.6,y:20.900,big:1,r:2,verb:'Look',glow:()=>World.caveOpen(S),gc:'#ffe9a888',draw:c=>lightGate(c)},{id:'deepsign',x:58.6,y:18.5,verb:'Read',solid:1,glow:()=>1,gc:'#4ff0dc44',draw:mossSign},...[[5,18],[13.6,17.4],[42.4,18.4],[58.6,21.6],[61.2,18],[61.2,21.4]].map(p=>mossLamp(...p))]};addLava(MAPS.deep,'w',.8);F(58,18,59,18);F(58,21,59,21);path(60,19,71,20)}
+/* ---------- the rope cave behind the last boss ---------- */
+/* a thick rope that hangs down from a hole full of light */
+const skyRope=c=>{const g=c.createLinearGradient(0,-280,0,8);g.addColorStop(0,'#fff2c8cc');g.addColorStop(1,'#ffd98a11');P(c,g,'M-34 -280 L34 -280 L66 4 L-66 4Z');E(c,'#ffe9a855',0,2,64,17);E(c,'#0004',0,2,14,5);
+  const sway=calm?0:Math.sin(now*1.3)*3,way=`M0 -286 Q${sway} -140 ${sway*1.5} -10`;L(c,'#2a1608',9,way);L(c,'#c99a5a',6,way);c.save();c.setLineDash([4,7]);L(c,'#8a5f2e',6,way);c.restore();for(const y of[-40,-96,-152,-208]){E(c,'#2a1608',sway*(1+y/300),y,8,6);E(c,'#dcb070',sway*(1+y/300),y-1,6,4)}
+  if(!calm)for(let i=0;i<8;i++){const k=(now*.12+seed(i))%1;E(c,'#fff6d6',(seed(i+4)-.5)*70,-270+k*262,1.800)}};
+/* the wall behind the last boss: cracked stone, and later a hole full of light */
+const lightGate=c=>{if(World.caveOpen(S)){P(c,'#263560','M-60 0 Q-68 -74 -40 -106 Q0 -138 40 -106 Q68 -74 60 0Z');P(c,'#ffe9a8','M-38 0 Q-44 -60 -24 -82 Q0 -100 24 -82 Q44 -60 38 0Z');P(c,'#fff8e0','M-20 0 Q-24 -46 -12 -62 Q0 -72 12 -62 Q24 -46 20 0Z');for(const[x,y,r]of[[-56,2,12],[-42,6,8],[52,3,11],[40,7,7]])E(c,'#33457a',x,y,r,r*.6);return}
+  P(c,'#1b2850','M-60 0 Q-68 -74 -40 -106 Q0 -138 40 -106 Q68 -74 60 0Z');P(c,'#263560','M-52 0 Q-58 -70 -34 -98 Q0 -124 20 -104 Q-10 -70 0 0Z');L(c,'#0a1024',3,'M-6 -112 L4 -84 L-10 -60 L8 -34 L-2 0 M4 -84 L26 -70 M-10 -60 L-32 -48 M8 -34 L30 -24')};
+{ const g=grid(24,13,'#');fill(g,'.',1,4,20,9);fill(g,',',0,6,18,7);fill(g,'w',6,3,8,4);fill(g,'w',12,9,14,9);
+  MAPS.ropecave={g,w:24,h:13,deep:1,dim:'#040a1ea8',things:[{x:1.9,y:8.3,big:1,draw:caveArch},waterfall(7.5,3.4),{id:'skyrope',x:17.5,y:6.6,big:1,r:1.900,verb:'Climb up',glow:()=>1,gc:'#ffe9a899',draw:skyRope},
+    oldStone(11.5,5.2,'We heard strange music up there, and saw lights in every color. We were too scared to climb. Are you?'),whisper(4.6,9.4),mossLamp(3.4,5),mossLamp(14.6,5.2),mossLamp(20,8.6),mossLamp(9.6,9.4)]}}
+/* ---------- Hoshizora City ---------- */
+/* Japanese words on signs. From top to bottom if tall is set */
+const kanji=(c,text,x,y,size,color,tall)=>{c.fillStyle=color;c.font=`900 ${size}px "Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif`;c.textAlign='center';c.textBaseline='middle';[...(tall?text:[text])].forEach((part,i)=>c.fillText(part,x,y+i*size*1.080));c.textBaseline='alphabetic'};
+/* a building: w and h are its size, wall and trim its colors. sign: over the door. neon: the tall sign on the side */
+function tower(c,{w,h,wall,trim,lamp='#ffe3a3',sign,ink='#fff',neon,tall,roof='tank',n=1}){
+  const a=w/2;E(c,'#0004',0,1,a+12,11);RR(c,trim,-a-3,-h,w+6,h,2);RR(c,wall,-a,-h+4,w,h-4,2);RR(c,'#00000026',a-w*.24,-h+4,w*.24,h-4);
+  const cols=Math.max(2,Math.floor((w-20)/26)),gap=(w-14)/cols;for(let row=0;row*30<h-108;row++)for(let i=0;i<cols;i++){const on=seed(row*7+i*3+n)>.38,x=-a+7+i*gap+3,y=-h+16+row*30;RR(c,'#1d1a33',x-1.500,y-1.500,gap-3,20,1);RR(c,on?(seed(i+row+n)>.8?'#bfe8ff':lamp):'#3b3d66',x,y,gap-6,17,1);if(on)RR(c,'#ffffff55',x,y,gap-6,4,1)}
+  if(roof=='tank'){RR(c,'#6d6988',-a+12,-h-20,24,20,3);RR(c,'#8d89a6',-a+12,-h-20,8,20,3);RR(c,'#4a4660',a-40,-h-10,26,10,2)}else if(roof=='dish'){L(c,'#4a4660',3,`M${a-26} ${-h} V${-h-34}`);E(c,'#ff5a4a',a-26,-h-35,3.500);RR(c,'#6d6988',-a+10,-h-9,40,9,2)}
+  RR(c,'#1d1a33',-a+4,-52,w-8,52);RR(c,lamp,-a+8,-46,w-16,40);for(let x=-a+8;x<a-10;x+=22)RR(c,'#1d1a33',x-1,-46,2.500,40);RR(c,'#fff8e066',-a+8,-46,w-16,10);RR(c,'#6fd3e0',-15,-44,30,44);RR(c,'#c9f6ff',-13,-42,12,42);RR(c,'#c9f6ff',1,-42,12,42);
+  RR(c,'#0003',-a-4,-54,w+8,7);RR(c,trim,-a-6,-76,w+12,24,3);kanji(c,sign,0,-63.500,18,ink);
+  if(neon){const len=[...tall].length*18+12,x=a+1,y=-h+18;RR(c,'#15122b',x-2,y-2,26,len+4,3);RR(c,neon,x,y,22,len,3);RR(c,'#15122b',x+2.500,y+2.500,17,len-5,2);kanji(c,tall,x+11,y+15,16,neon,1)}}
+const towerAt=(id,x,y,look)=>({x,y,big:1,deep:5,light:[[0,-14,120,'#ffcf8a66'],[0,-64,look.w*.7,(look.neon||'#ffb86b')+'44'],...(look.neon?[[look.w/2+12,24-look.h+[...look.tall].length*9,95,look.neon+'99']]:[])],draw:c=>c.drawImage(sprite('city_'+id,260,320,q=>{q.translate(130,300);tower(q,look)}),-130,-300,260,320)});
+/* tiles outside the streets: high buildings, and hedges next to where you walk */
+const SKYLINE=[['#5a5f8f','#454a75'],['#76688f','#5a4f73'],['#4f7088','#3c586d'],['#87707f','#6a5664']];
+function highrise(c,v){const[a,b]=SKYLINE[v%4],h=78+v*8;RR(c,b,12,126-h,48,h,2);RR(c,a,12,126-h,34,h,2);for(let y=0;y*13<h-12;y++)for(let i=0;i<4;i++)RR(c,seed(v*31+y*5+i)>.5?'#ffe3a3':'#34365c',16+i*11,132-h+y*13,7,8,1);if(v%2){L(c,b,2,`M36 ${126-h} V${112-h}`);E(c,'#ff5a4a',36,112-h,2.500)}}
+function hedge(c,v){RR(c,'#7d7a90',8,34,58,15,3);RR(c,'#9a97ad',8,34,58,5,2);for(let i=0;i<7;i++)E(c,['#2f7a4f','#3f9460','#58ad72'][(i+v)%3],13+i*8,30-seed(i+v)*4,8,9);if(v%3==0)for(let i=0;i<4;i++)E(c,'#ff9ac0',16+i*13,24+seed(i)*7,2.600)}
+/* cars from the side, driving to the right */
+const PAINT={taxi:['#ffc928','#d99a10'],van:['#e9edf5','#b9c2d6'],pink:['#ff8fb4','#d9628f'],mint:['#7fdcc0','#4fae94'],white:['#f6f8ff','#c3c9dd']};
+function car(c,kind){const[a,b]=PAINT[kind],van=kind=='van';E(c,'#0005',0,0,60,8);if(van){RR(c,a,-56,-56,110,48,7);RR(c,b,-56,-22,110,14,4);RR(c,'#2a3355',22,-50,24,20,4);RR(c,'#8fd0ee',25,-48,18,16,3);RR(c,'#e8452f',-48,-44,58,10,2);kanji(c,'宅配便',-19,-38.500,11,'#fff')}
+  else{P(c,a,'M-36 -28 Q-30 -52 -14 -52 L14 -52 Q28 -52 38 -28Z');P(c,'#2a3355','M-30 -29 Q-25 -47 -13 -47 L-2 -47 L-2 -29Z M2 -47 L13 -47 Q24 -47 31 -29 L2 -29Z');P(c,'#8fd0ee','M-26 -31 Q-22 -44 -12 -44 L-5 -44 L-5 -31Z M5 -44 L12 -44 Q20 -44 26 -31 L5 -31Z');RR(c,a,-54,-32,108,24,9);RR(c,b,-54,-17,108,9,4);RR(c,'#0002',-1,-31,2,20);if(kind=='taxi'){RR(c,'#1d1a33',-11,-61,22,10,3);RR(c,'#fff2a0',-9,-59,18,6,2);for(let i=0;i<8;i++)RR(c,i%2?'#1d1a33':'#fff',-32+i*8,-22,8,4)}}
+  for(const x of[-31,31]){E(c,'#15122b',x,-7,10.500);E(c,'#aab0c6',x,-7,5)}E(c,'#fff6c0',52,-24,3.500,4.500);E(c,'#ff4a3a',-53,-24,2.500,4.500)}
+/* at night the signs, windows and lamps shine over everything */
+const cityLights=(cx,cy)=>{X.save();X.scale(z,z);X.translate(-cx,-cy);X.globalCompositeOperation='lighter';for(const o of things){const sx=(o.x*T-cx)*z,sy=(o.y*T-cy)*z;if(!o.light||sx<-300||sx>W+300||sy<-200||sy>H+400)continue;for(const[dx,dy,r,col]of o.light)glow(X,o.x*T+dx,o.y*T+dy,r,col)}X.restore()};
+let traffic=Traffic.start();
+const drawCar=({lane,x,kind})=>{const{y,dir}=CITY.lanes[lane];X.save();X.translate(x*T,y*T);X.scale(dir,1);X.globalAlpha=.35;P(X,'#fff2a8','M52 -26 L150 -34 L150 0 L52 -14Z');X.globalAlpha=1;if(kind=='van')X.scale(dir,1);X.drawImage(sprite('car_'+kind+(kind=='van'?dir:''),130,74,c=>{c.translate(65,66);if(kind=='van'&&dir<0){c.save();c.scale(-1,1);car(c,kind);c.restore();RR(c,'#e8452f',-10,-44,58,10,2);kanji(c,'宅配便',19,-38.500,11,'#fff')}else car(c,kind)}),-65,-66,130,74);X.restore()};
+/* the train on its bridge behind the houses. It comes by every few seconds */
+const drawTrain=()=>{const x=(calm?14:(now*11)%110-34);for(let i=0;i<5;i++)X.drawImage(sprite('train'+(i==4?'front':''),204,66,c=>{RR(c,'#f4f7ff',2,6,198,50,i==4?16:6);RR(c,'#3fae6a',2,38,198,9);RR(c,'#c3c9dd',2,50,198,7,3);for(let k=0;k<6;k++){RR(c,'#2a3355',12+k*31,14,24,18,3);RR(c,'#ffe9a8',14+k*31,16,20,14,2)}if(i==4){RR(c,'#2a3355',176,12,22,20,5);E(c,'#fff6c0',194,46,4)}}),(x+i*4.200)*T,4.650*T-62,204,66)};
+const vending=(x,y)=>({id:'vending',x,y,verb:'Buy a drink',solid:1,light:[[0,-34,60,'#8fe9ff66']],draw:c=>{E(c,'#0004',0,0,20,6);RR(c,'#c92f3f',-17,-62,34,62,3);RR(c,'#8f1c2c',9,-62,8,62,2);RR(c,'#eaf8ff',-13,-57,22,32,2);for(let i=0;i<9;i++)RR(c,['#4a9fe8','#5fc06a','#ffb52e','#ff7ab0'][i%4],-11+i%3*7,-54+(i/3|0)*10,5,8,1);RR(c,'#2a1b2e',-11,-17,18,9,1);E(c,'#ffe14d',12.500,-36,2)}});
+const cityLamp=(x,y)=>({x,y,light:[[23,-94,46,'#fff0c8aa'],[23,-8,95,'#ffdf9a4d']],draw:c=>{E(c,'#0004',0,0,10,4);L(c,'#4a4a66',4,'M0 0 V-86 Q0 -98 14 -98 H22');RR(c,'#fff6d6',14,-98,18,6,2)}});
+const trafficLight=(x,y)=>({x,y,solid:1,draw:c=>{E(c,'#0004',0,0,10,4);L(c,'#4a4a66',4,'M0 0 V-84');RR(c,'#1d1a33',-9,-92,18,30,3);const go=calm||now%8<5;E(c,go?'#4a2a34':'#ff4a3a',0,-84,5);E(c,go?'#3ff08a':'#234a3a',0,-70,5)}});
+const bench=(x,y)=>({x,y,solid:1,draw:c=>{E(c,'#0003',0,0,30,6);RR(c,'#8a5a36',-27,-26,54,6,2);RR(c,'#a9774a',-27,-14,54,7,2);for(const k of[-20,16])RR(c,'#4a4a66',k,-9,4,10)}});
+const manhole=c=>{E(c,'#33304a',0,0,34,13);E(c,'#05060f',0,-1,28,10);glow(c,0,-1,30,'#4ff0dc55');E(c,'#5d5a78',40,5,27,9);E(c,'#8480a3',40,3,27,9);L(c,'#5d5a78',2,'M20 3 H60 M40 -4 V10');L(c,'#2a1608',6,'M-34 -3 Q-20 -10 -8 0');L(c,'#c99a5a',4,'M-34 -3 Q-20 -10 -8 0');RR(c,'#6d6988',-40,-9,8,12,2)};
+{ const g=grid(CITY.width,26,'#'),F=(ch,...a)=>fill(g,ch,...a);F('x',2,3,43,4);F('.',2,5,43,21);F(',',2,7,43,9);F(',',2,14,43,15);F('r',0,10,45,13);for(const[a,b]of[[22,24],[7,8],[37,38]])F('z',a,10,b,13);F('g',17,16,28,19);F(',',22,16,23,19);F(',',2,20,43,21);
+  for(const x of[6,13,20.5,28,34.500,40.500])F('x',Math.round(x)-2,5,Math.round(x)+1,6);for(const x of[5,12,33,40])F('x',x-2,17,x+1,19);
+  const who=(id,x,y,npc,verb='Talk',more={})=>({id,x,y,npc:{trim:'#fff',...npc},verb,solid:1,...more});
+  MAPS.city={g,w:CITY.width,h:26,city:1,things:[
+    towerAt('mart',6,7,{w:168,h:112,wall:'#f2f5fb',trim:'#2f9a66',sign:'コンビニ',neon:'#5fe08a',tall:'本',lamp:'#fff8dc',n:2}),towerAt('ramen',13,7,{w:122,h:176,wall:'#b5523f',trim:'#7d2f22',sign:'ラーメン',ink:'#ffe14d',neon:'#ffb52e',tall:'ラーメン',n:5}),
+    towerAt('station',20.500,7,{w:172,h:148,wall:'#d9c7a8',trim:'#8a4a3a',sign:'星空駅',roof:'dish',n:9}),towerAt('game',28,7,{w:132,h:212,wall:'#4a3f8f',trim:'#2c2463',sign:'ゲーム',ink:'#7ff0ff',neon:'#ff5fd0',tall:'ゲーム',lamp:'#c9a8ff',n:13}),
+    towerAt('hotel',34.500,7,{w:128,h:236,wall:'#5a7a9a',trim:'#33506d',sign:'ホテル',neon:'#5fc8ff',tall:'ホテル',roof:'dish',n:17}),towerAt('sushi',40.500,7,{w:122,h:150,wall:'#e8e0d0',trim:'#2f4a8a',sign:'すし',neon:'#ff6a5a',tall:'すし',n:21}),
+    towerAt('flats',5,20,{w:136,h:206,wall:'#c98f7a',trim:'#8a5a4c',sign:'本屋',neon:'#8fe06a',tall:'本屋',n:25}),towerAt('karaoke',12,20,{w:128,h:176,wall:'#7a4a8f',trim:'#4d2c63',sign:'カラオケ',ink:'#ffe14d',neon:'#ff7ab0',tall:'カラオケ',lamp:'#ffc4ec',n:31}),
+    towerAt('cafe',33,20,{w:134,h:154,wall:'#efd6b0',trim:'#b5562f',sign:'ねこカフェ',neon:'#ffb52e',tall:'ねこ',n:35}),towerAt('bank',40,20,{w:138,h:224,wall:'#5f6f8f',trim:'#3a4766',sign:'星空ビル',neon:'#7ff0ff',tall:'星空',roof:'dish',n:41}),
+    {id:'oldtree',x:26.300,y:18.800,big:1,r:1.900,verb:'Look',light:[[0,-110,170,'#9a72dc55']],draw:c=>c.drawImage(sprite('wis2',300,260,q=>{q.translate(150,240);wisteria(q,1.350)}),-150,-240,300,260)},
+    {id:'manhole',x:19,y:18.300,verb:'Climb down',solid:1,r:1.700,draw:manhole},vending(9.700,8),vending(31.500,8),vending(29.800,17.400),bench(27.800,16.900),bench(17.500,16.700),
+    ...[3,16.500,24.700,37.600].map(x=>cityLamp(x,9.600)),...[9.500,20.500,30.500,36.500].map(x=>cityLamp(x,15.700)),trafficLight(21.300,9.700),trafficLight(25.700,14.700),trafficLight(6.300,9.700),trafficLight(39.500,14.700),
+    dreamGuide('Hikari',22,19.300,{robe:'#ff7ab0',hair:'#7ff0ff',style:'pigtails',clothes:'hoodie',trim:'#fff',sash:'#ffe14d',extra:'headphones'}),
+    who('aoi',22.700,8.200,{robe:'#2f4a8a',hair:'#22183b',style:'bob',clothes:'uniform',sash:'#ffd98a'}),who('ken',7.700,8.200,{robe:'#2f9a66',hair:'#5a3324',style:'short',clothes:'tshirt',sash:'#fff'},'Shop'),
+    who('yui',34.500,8.200,{robe:'#5a7ab0',hair:'#3a2230',style:'bun',clothes:'sweater',sash:'#fff7e6'},'Rest'),who('haru',13,8.200,{robe:'#fff2dc',hair:'#22183b',style:'buzz',band:'#e8452f',clothes:'overalls',sash:'#e8452f',skin:'#d99f72'}),
+    who('riku',27,8.500,{robe:'#ffb52e',hair:'#4a2f22',style:'messy',clothes:'hoodie',sash:'#fff',extra:'headphones'},'Talk',{s:.8}),who('sora',29.300,19.800,{robe:'#b3322b',hair:'#ff9ac0',style:'wavy',clothes:'varsity',sash:'#fff',extra:'glasses'}),
+    who('mori',36,15.200,{robe:'#26315c',hair:'#22183b',style:'short',clothes:'uniform',sash:'#ffd98a',skin:'#c98a5a'})]}}
+/* roads, crossings, paving stones, and the yellow lines that help blind people find their way */
+function cityGround(c,M){const each=f=>{for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++)f(M.g[y][x],x*T,y*T,x,y)};c.fillStyle='#3a3753';c.fillRect(0,0,M.w*T,M.h*T);
+  each((t,x,y,i,j)=>{if(t=='.'||t==','||t=='x'&&j>4){c.fillStyle=t==','?'#aaa6bd':'#8b88a3';c.fillRect(x,y,T,T);c.fillStyle=t==','?'#9793ac':'#7b7893';for(let k=0;k<2;k++){c.fillRect(x,y+k*24,T,1.500);c.fillRect(x+k*24+(k?0:12),y+k*24,1.500,24)}if(seed(i*13+j*7)>.8)E(c,'#ffffff14',x+24,y+24,16,8)}
+    if('rz'.includes(t)){c.fillStyle='#3d3b50';c.fillRect(x,y,T,T);if(seed(i*5+j*3)>.6)E(c,'#ffffff0a',x+20,y+26,18,8)}
+    if(t=='g'){c.fillStyle='#5b9a63';c.fillRect(x,y,T,T);for(let k=0;k<5;k++){const a=x+seed(i*7+j+k)*T,b=y+seed(j*9+i+k)*T;P(c,k%2?'#78b877':'#478553',`M${a-5|0} ${b|0} L${a-3|0} ${b-9|0} L${a|0} ${b-3|0} L${a+3|0} ${b-10|0} L${a+5|0} ${b|0}Z`)}if(seed(i*3+j*11)>.55)E(c,'#c8abf7',x+seed(i)*40,y+seed(j)*40,3,2)}
+    if(t=='x'&&j<5){c.fillStyle=j==3?'#6d6a88':'#575472';c.fillRect(x,y,T,T);if(j==4){c.fillStyle='#8480a3';c.fillRect(x,y+28,T,7);if(i%3==0){c.fillStyle='#454260';c.fillRect(x+14,y+35,20,13)}}}});
+  c.fillStyle='#d6d3e4';c.fillRect(0,10*T-5,M.w*T,5);c.fillRect(0,14*T,M.w*T,5);c.fillStyle='#8480a3';c.fillRect(0,10*T,M.w*T,3);
+  for(const y of[9.350,14.350]){c.fillStyle='#e0b632';c.fillRect(2*T,y*T,42*T,13);c.fillStyle='#f6d768';for(let x=2*T;x<44*T;x+=12)c.fillRect(x+3,y*T+4,6,5)}
+  each((t,x,y,i,j)=>{if(t=='r'&&j==12&&i%2==0){c.fillStyle='#e9e6f5';c.fillRect(x+4,y-3,T,5)}if(t=='z'){c.fillStyle='#f4f2fb';for(const k of[5,29])c.fillRect(x,y+k,T,13)}});
+  for(let i=0;i<150;i++){const a=seed(i)*TAU,r=Math.sqrt(seed(i+7))*150;E(c,i%2?'#c8abf7':'#a57fe8',26.300*T+Math.cos(a)*r,18.800*T+Math.sin(a)*r*.6,3.4,2)}}
+const open=(m,x,y)=>{const c=MAPS[m].g[y]?.[x];if(m=='deep'&&x>=71&&!World.caveOpen(S))return 0;if(m=='city')return x>1&&x<CITY.width-2&&'.,rzg'.includes(c||'#');if(m=='volcano'&&x>=46&&!World.deepOpen(S))return 0;if(m=='dungeon'&&x==28&&(y==12||y==13)&&S.lit.length<3)return 0;if(m=='dungeon'&&x>=38&&!World.snowOpen(S))return 0;if(m=='snow'&&x>=44&&!World.fireOpen(S))return 0;return c=='.'||c==','||c=='i'};
 
 /* ground, painted once per map */
 const WOOD=[{wall:'#c79a68',beam:'#5a3324',floor:'#b98352',line:'#9a6a40',paper:'#fff0cf',mat:'#a9b06a'},{wall:'#5d7299',beam:'#33446b',floor:'#a8b7cf',line:'#8798b6',paper:'#eaf4ff',mat:'#c4d6ea'},{wall:'#7a4438',beam:'#2b1a1f',floor:'#8f5f4c',line:'#6d4437',paper:'#ffdca6',mat:'#a8452f'},{wall:'#22305a',beam:'#131b37',floor:'#3a4f7a',line:'#2c3f66',paper:'#8fe9ff',mat:'#2f8f8a',cave:1}];
@@ -622,7 +696,7 @@ const ground=m=>{const M=MAPS[m];if(!detail)return sprite('g_'+m,M.w*T/2,M.h*T/2
   const d=c.getImageData(0,0,s.width,s.height);Pixels.roughen(d.data,s.width,M.room?7:M.snow?6:M.dark?8:12);s=canvas(s.width,s.height);s.getContext('2d',{willReadFrequently:true}).putImageData(d,0,0);sprites.set('g_'+m,s);return s};
 function groundDepth(c,m,M){const wall=(x,y)=>'#m'.includes(M.g[y]?.[x]??'#'),dark=M.snow?'#4a6aa8':'#0a1024';
   for(let i=0;i<M.w*M.h*3;i++){const x=seed(i+.3)*M.w,y=seed(i+.7)*M.h,t=M.g[y|0][x|0],px=x*T,py=y*T,k=i%7;if(t=='.'&&m=='town'&&k<2){E(c,'#0a102433',px+1,py+3,5,2);for(const[a,b]of[[-3,0],[3,0],[0,-3],[0,3]])E(c,['#ffd0e4','#fff2b8','#e2ccff'][i%3],px+a,py+b,2.4);E(c,'#ffb52e',px,py,1.7)}
-    else if((t=='.'||t==',')&&k==3){const r=3+seed(i)*4;E(c,dark+'40',px+2,py+2,r+2,r*.7);E(c,M.deep?'#3a5484':M.fire?'#7a5f66':M.snow?'#aabdde':M.dark?'#587a78':'#a9a08c',px,py,r,r*.7);E(c,M.deep?'#6484b8':M.fire?'#a58791':M.snow?'#fff':M.dark?'#7f9f9b':'#d6cdb6',px-1,py-1.500,r*.5,r*.3)}
+    else if((t=='.'||t==',')&&k==3&&!M.city){const r=3+seed(i)*4;E(c,dark+'40',px+2,py+2,r+2,r*.7);E(c,M.deep?'#3a5484':M.fire?'#7a5f66':M.snow?'#aabdde':M.dark?'#587a78':'#a9a08c',px,py,r,r*.7);E(c,M.deep?'#6484b8':M.fire?'#a58791':M.snow?'#fff':M.dark?'#7f9f9b':'#d6cdb6',px-1,py-1.500,r*.5,r*.3)}
     else if(t=='.'&&k==5&&M.fire)L(c,'#2b1a22',1.8,`M${px-9|0} ${py|0} L${px-2|0} ${py-4|0} L${px+3|0} ${py+3|0} L${px+10|0} ${py|0}`)}
   /* soft shade below and to the right of everything tall. Lava glows, so it gets none */
   const mask=canvas(c.canvas.width,c.canvas.height),q=mask.getContext('2d',{willReadFrequently:true});q.scale(detail,detail);q.fillStyle=dark;
@@ -630,7 +704,7 @@ function groundDepth(c,m,M){const wall=(x,y)=>'#m'.includes(M.g[y]?.[x]??'#'),da
   for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++)if('liw'.includes(M.g[y][x]))q.clearRect(x*T-8,y*T-8,T+16,T+16);
   c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=M.snow?.26:.42;c.filter=`blur(${9*detail}px)`;c.drawImage(mask,0,0);c.restore();
   for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++)if(M.g[y][x]==','){c.fillStyle=dark+(M.snow?'16':'2e');if(M.g[y+1]?.[x]=='.')c.fillRect(x*T,y*T+T+1,T,4);if(M.g[y][x+1]=='.')c.fillRect(x*T+T+1,y*T,4,T)}}
-function paintGround(c,m,M){if(M.room)return roomFloor(c,M);const C={town:['#7fae6c','#3f7a50','#94c07a','#6b9c60','#d9c79c','#c9b485','#e8d9b3'],deep:['#213458','#111a36','#2b4470','#1a2b4c','#344e7c','#283f68','#4a6c9e'],dungeon:['#1d4746','#0f2a30','#2a5f58','#2a5f58','#3a5a5a','#4b6d6b','#4b6d6b'],fire:['#5b454b','#33222b','#6b5257','#4d383f','#7d6562','#624e4e','#92796f'],snow:['#e9f0fb','#bccde6','#fff','#d3dff1','#cddbee','#b7c8e1','#dfe9f6']}[M.snow?'snow':M.fire?'fire':M.deep?'deep':m],town=m=='town';c.fillStyle=C[0];c.fillRect(0,0,M.w*T,M.h*T);
+function paintGround(c,m,M){if(M.room)return roomFloor(c,M);if(M.city)return cityGround(c,M);const C={town:['#7fae6c','#3f7a50','#94c07a','#6b9c60','#d9c79c','#c9b485','#e8d9b3'],deep:['#213458','#111a36','#2b4470','#1a2b4c','#344e7c','#283f68','#4a6c9e'],dungeon:['#1d4746','#0f2a30','#2a5f58','#2a5f58','#3a5a5a','#4b6d6b','#4b6d6b'],fire:['#5b454b','#33222b','#6b5257','#4d383f','#7d6562','#624e4e','#92796f'],snow:['#e9f0fb','#bccde6','#fff','#d3dff1','#cddbee','#b7c8e1','#dfe9f6']}[M.snow?'snow':M.fire?'fire':M.deep?'deep':m],town=m=='town';c.fillStyle=C[0];c.fillRect(0,0,M.w*T,M.h*T);
   for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++)if('#m'.includes(M.g[y][x]))RR(c,C[1],x*T-6,y*T-6,T+12,T+12,14);
   for(let i=0;i<M.w*M.h*2;i++){const x=seed(i)*M.w,y=seed(i+.5)*M.h,t=M.g[y|0][x|0];if(t!='.')continue;c.save();c.translate(x*T,y*T);if(M.snow||M.fire||M.deep)E(c,M.deep&&i%5==0?'#1f6f72':C[i%3?3:2],0,0,8+i%5*2,3+i%3);else P(c,C[i%3?2:3],'M-7 0 Q-6 -8 -9 -11 Q-3 -8 -2 0 Q-1 -10 1 -14 Q3 -8 3 0 Q5 -7 9 -9 Q6 -4 7 0Z');c.restore()}
   for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++)if(M.g[y][x]==',')RR(c,C[4],x*T-5,y*T-5,T+10,T+10,16);
@@ -647,16 +721,19 @@ function paintGround(c,m,M){if(M.room)return roomFloor(c,M);const C={town:['#7fa
 
 /* ---------- state ---------- */
 const KEY='wisteria-blade-1';let S,trail=[],mode='title',foes=[],things=[],near=null,moving=0,dir=0,cam={x:0,y:0},grace=0,B=null,busy=false,shake=0;
+/* your name, saved next to your look. A ninja from an older save, or from a code, brings its own */
+const CALLED_KEY='wisteria-blade-called';let names;const setNames=n=>{names=Names.read(n);try{localStorage.setItem(own(CALLED_KEY),JSON.stringify(names))}catch{}};
+const loadNames=()=>{const read=key=>{try{return JSON.parse(localStorage.getItem(own(key)))}catch{return null}};names=Names.read(read(CALLED_KEY)||read(KEY))};loadNames();
 /* another tab saved this ninja, so the one in this tab is old. It must not replace the newer one */
 let oldTab=false;addEventListener('storage',e=>{if(e.key==own(KEY)&&S&&mode!='title')oldTab=true});
 const save=()=>{if(oldTab)return toast('You played this ninja in another tab, so this tab stopped saving. Go to the main menu and press Continue.');
   try{localStorage.setItem(own(KEY),JSON.stringify(S))}catch{toast('This browser cannot save your game! Copy your ninja code in Account before you close it.')}if(!player)Cloud.played();saveSoon()};
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(own(KEY)));return s&&s.lv?Hero.fromSave(s):null}catch{return null}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(own(KEY)));return s&&s.lv?Object.assign(Hero.fromSave(s),names):null}catch{return null}};
 /* newcomer: what the first villager says when you arrive in a village. host: the villager who spoke last */
 let newcomer='',lastHost=null;const hello=()=>lastHost&&things.includes(lastHost)&&Welcome.strength(lastHost,now)>0?lastHost:null;
 const greet=()=>{const host=Welcome.meet(things,S,now,{welcome:newcomer});if(host){lastHost=host;newcomer='';note(660,0,.09,'triangle',.05);note(880,.09,.14,'triangle',.05)}};
-const enter=(m,x,y)=>{newcomer=PLACES[m]&&!MAPS[S.map]?.room?m=='town'?'Welcome home!':`Welcome to ${PLACES[m]}!`:'';S.map=m;S.x=x;S.y=y;things=[...MAPS[m].things.filter(o=>(o.id!='cat'||!S.mochi)&&(!o.when||o.when(S))),...Quests.lost(S,m).map(lostThing)];trail=[...(free(x-.7,y)?[{x:x-.7,y}]:[]),{x,y}];foes=(SPAWNS[m]||[]).map(([k,x,y],i)=>Monster.create(k,World.spawnId(m,i),x,y)).filter(f=>!S.dead.includes(f.i));if(MAPS[m].snow)S.seenSnow=1;if(MAPS[m].fire)S.seenFire=1;if(MAPS[m].deep)S.seenDeep=1;celebrate();grace=1.2;cam.x=x*T;cam.y=y*T;hud();save()};
-function hud(){$('hl').textContent='Level '+S.lv;$('ttl').textContent=Titles.name(S);$('hg').textContent=S.gold+' gold';$('hb').style.width=S.hp/S.maxhp*100+'%';$('ht').textContent=`Health ${S.hp} / ${S.maxhp}`;$('mb').style.width=S.mp/S.maxmp*100+'%';$('mt').textContent=`Chi ${S.mp} / ${S.maxmp}`;const need=Level.needed(S.lv);$('xb').style.width=S.xp/need*100+'%';$('xt').textContent=`XP ${S.xp} / ${need}`;$('goal').textContent=World.goal(S);
+const enter=(m,x,y)=>{newcomer=PLACES[m]&&!MAPS[S.map]?.room?(m=='town'?'Welcome home':`Welcome to ${PLACES[m]}`)+(Names.you(S)&&', '+Names.you(S))+'!':'';S.map=m;S.x=x;S.y=y;things=[...MAPS[m].things.filter(o=>(o.id!='cat'||!S.mochi)&&(!o.when||o.when(S))),...Quests.lost(S,m).map(lostThing)];trail=[...(free(x-.7,y)?[{x:x-.7,y}]:[]),{x,y}];foes=(SPAWNS[m]||[]).map(([k,x,y],i)=>Monster.create(k,World.spawnId(m,i),x,y)).filter(f=>!S.dead.includes(f.i));if(MAPS[m].snow)S.seenSnow=1;if(MAPS[m].fire)S.seenFire=1;if(MAPS[m].deep)S.seenDeep=1;if(MAPS[m].city)S.seenCity=1;celebrate();grace=1.2;cam.x=x*T;cam.y=y*T;hud();save()};
+function hud(){$('hl').textContent='Level '+S.lv;$('ttl').textContent=Names.tag(S,Titles.name(S));$('hg').textContent=S.gold+' gold';$('hb').style.width=S.hp/S.maxhp*100+'%';$('ht').textContent=`Health ${S.hp} / ${S.maxhp}`;$('mb').style.width=S.mp/S.maxmp*100+'%';$('mt').textContent=`Chi ${S.mp} / ${S.maxmp}`;const need=Level.needed(S.lv);$('xb').style.width=S.xp/need*100+'%';$('xt').textContent=`XP ${S.xp} / ${need}`;$('goal').textContent=World.goal(S);
   if(B){$('fn').textContent=B.f.n;$('fb').style.width=B.hp/B.f.hp*100+'%';$('ft').textContent=`${B.hp} / ${B.f.hp}`}}
 
 /* ---------- sound ---------- */
@@ -670,7 +747,7 @@ const note=(...a)=>play(opt('sounds'),...a),tone=(...a)=>play(opt('music'),...a)
 function play(volume,f,t=0,len=.4,type='triangle',v=.12,to){if(!AC||!volume)return;v*=volume;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+len);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+len);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+len)}
 const SFX={cut(t){note(1500,t,.13,'sawtooth',.035,260)},poof(){note(300,0,.25,'sine',.1,90);note(700,.03,.2,'triangle',.05,240)},miss(){note(420,0,.22,'sine',.08,140)},spot(){note(620,0,.09,'square',.05);note(930,.09,.22,'square',.05)},hit(){note(190,0,.16,'square',.09,60);note(90,0,.2,'sawtooth',.08,40)},perfect(){note(880,0,.2);note(1320,.07,.35)},hurt(){note(160,0,.3,'sawtooth',.1,50)},ok(){note(520,0,.1)},heal(){[523,659,784].forEach((f,i)=>note(f,i*.09,.4))},level(){[440,554,659,880,1108].forEach((f,i)=>note(f,i*.1,.6,'triangle',.14))},lose(){[330,294,247,165].forEach((f,i)=>note(f,i*.22,.6))}};
 const SCALE=[0,1,5,7,8,12,13,17],TUNE=[4,-1,3,2,-1,3,0,-1,2,3,4,-1,5,4,3,-1,6,-1,5,4,-1,3,4,-1,2,-1,1,0,-1,-1,0,-1];
-function music(){if(!AC||!opt('music'))return;const fight=mode=='battle'||mode=='movie',gap=fight?.17:.3;if(nextNote<AC.currentTime)nextNote=AC.currentTime+.05;while(nextNote<AC.currentTime+.2){const n=TUNE[beat%32],t=nextNote-AC.currentTime,base=fight?196:S&&S.map=='dungeon'?147:S&&MAPS[S.map].snow?262:S&&MAPS[S.map].fire?175:S&&(MAPS[S.map].deep||MAPS[S.map].cave)?139:220;if(n>=0)tone(base*2**(SCALE[n]/12),t,fight?.35:.9,'triangle',.045);if(beat%8==0)tone(base/2,t,1,'sine',.06);if(fight&&beat%4==0)tone(110,t,.16,'sine',.16,45);beat++;nextNote+=gap}}
+function music(){if(!AC||!opt('music'))return;const fight=mode=='battle'||mode=='movie',gap=fight?.17:.3;if(nextNote<AC.currentTime)nextNote=AC.currentTime+.05;while(nextNote<AC.currentTime+.2){const n=TUNE[beat%32],t=nextNote-AC.currentTime,base=fight?196:S&&S.map=='dungeon'?147:S&&MAPS[S.map].snow?262:S&&MAPS[S.map].fire?175:S&&(MAPS[S.map].deep||MAPS[S.map].cave)?139:S&&MAPS[S.map].city?247:220;if(n>=0)tone(base*2**(SCALE[n]/12),t,fight?.35:.9,'triangle',.045);if(beat%8==0)tone(base/2,t,1,'sine',.06);if(fight&&beat%4==0)tone(110,t,.16,'sine',.16,45);beat++;nextNote+=gap}}
 
 /* ---------- waiting, tweens, input ---------- */
 const jobs=[];const tween=(o,k,to,ms)=>new Promise(r=>jobs.push({o,k,a:o[k],b:to,t:0,d:ms/1000,r})),wait=ms=>tween({v:0},'v',1,ms);
@@ -702,7 +779,7 @@ $('bag').onclick=()=>{$('bag').blur();bag()};
 /* ---------- talking ---------- */
 const D=$('dlg'),[dn,dp,dc]=D.children;
 const show=()=>{const w=mode=='walk'&&!busy;$('pad').hidden=$('act').hidden=$('run').hidden=!(touch&&w);$('bag').hidden=!w;$('hi').hidden=!(w&&Online.status().state=='on')};
-async function talk(lines,opts){D.hidden=false;let r;for(let i=0;i<lines.length;i++){const[n,t]=lines[i];dn.textContent=n;dp.textContent=t;const last=opts&&i==lines.length-1;$('more').hidden=!!last;if(!/^(Whisper flower|Old stone)$/.test(n))heard=t.match(/^.*?[.!?]+(?=\s|$)/)?.[0]||t;if(last)r=await menu(dc,opts);else await onPress()}D.hidden=true;return r}
+async function talk(lines,opts){D.hidden=false;let r;for(let i=0;i<lines.length;i++){const n=lines[i][0],t=Names.speak(lines[i][1],S);dn.textContent=n;dp.textContent=t;const last=opts&&i==lines.length-1;$('more').hidden=!!last;if(!/^(Whisper flower|Old stone)$/.test(n))heard=t.match(/^.*?[.!?]+(?=\s|$)/)?.[0]||t;if(last)r=await menu(dc,opts);else await onPress()}D.hidden=true;return r}
 async function scene(f){if(busy)return;busy=true;show();$('tip').hidden=true;try{await f()}finally{busy=false;pressed=false;if(S)celebrate();hud();show();if(mode=='walk')save()}}
 /* ---------- items and inventory ---------- */
 const katana=(c,a,b)=>{L(c,b,7,'M-13 13 Q4 2 14 -15');L(c,a,4,'M-9 10 Q5 0 14 -15');L(c,'#ffd98a',4,'M-12 5 L-5 12');L(c,'#e8452f',5,'M-10 10 L-16 16')};
@@ -750,6 +827,7 @@ const ICONS={ // drawn around 0,0 in a 44 by 44 square
   prism(c){cord(c);P(c,'#b79bff','M0 -10 L12 12 L-12 12Z');P(c,'#8fe9ff','M0 -10 L-12 12 L-3 12Z');P(c,'#ff9be0','M0 -10 L12 12 L5 12Z')},
   starheart(c){glow(c,0,0,22,'#ffe9a0cc');P(c,'#33287a','M0 17 Q-20 1 -14 -10 Q-6 -17 0 -8 Q6 -17 14 -10 Q20 1 0 17Z');c.save();c.scale(.6,.6);P(c,'#fff2b8','M0 -17 L5 -5 L17 0 L5 5 L0 17 L-5 5 L-17 0 L-5 -5Z');c.restore()},
   firefly(c){cord(c);glow(c,0,6,18,'#ffe14daa');P(c,'#a9e4ffaa','M0 0 Q-16 -10 -13 6Z M0 0 Q16 -10 13 6Z');E(c,'#33287a',0,0,5,7);E(c,'#ffe14d',0,9,5,6)},
+  neon(c){cord(c);E(c,'#15122b',0,5,13);E(c,'#ff5fd0',0,5,11);E(c,'#15122b',0,5,8.500);P(c,'#7ff0ff','M2 -3 L-5 6 L0 6 L-2 13 L5 4 L0 4Z')},
   moss(c){cord(c);E(c,'#1f6f72',0,5,12);for(const[x,y]of[[-5,1],[4,-1],[6,7],[-3,9]])E(c,'#4fc0a8',x,y,5);E(c,'#ff9be0',1,4,2.500)},
   sword5(c){glow(c,0,0,21,'#8fe9ffcc');katana(c,'#e9fdff','#4ff0dc');for(const[x,y]of[[-7,-8],[9,7],[13,-3]])E(c,'#fff2b8',x,y,2)},
   marble(c){glow(c,0,0,18,'#8fd3ffaa');E(c,'#3f8fe0',0,2,13);E(c,'#7fc0f5',-3,-1,8);P(c,'#fff','M-7 6 Q-8 1 -3 2 Q0 -3 4 1 Q9 1 8 6Z');E(c,'#fff',-5,-5,2.500)},
@@ -814,7 +892,7 @@ const TABS={
     ...S.charms.map(k=>({id:k,n:CHARMS[k].name,d:`Charm. ${Hero.perks(CHARMS[k])}.${Modes.note(S,k)} You can wear ${Hero.charmSlots(S)==2?'two charms':'one charm'}.`,on:Hero.wornCharms(S).includes(k),act:Hero.wornCharms(S).includes(k)?'Take off':'Put on',go:()=>Hero.toggleCharm(S,k)}))],
   Loot:()=>Object.keys(DROPS).map(k=>k in S.loot?{id:k,n:DROPS[k].name,d:`Dropped by: ${FOES[k].n}. Tetsu at the forge pays ${DROPS[k].sell} gold each.`,c:S.loot[k]}:{id:k,n:'Not found yet',d:'A monster somewhere drops this. Which one?',dark:1}),
   Quests:()=>QUESTS.map(q=>{const state=Quests.state(S,q);return state=='new'||state=='locked'?{id:q.id,n:'A secret quest',d:`Someone in ${PLACES[q.home]} needs help. Look for a gold ! over their head.`,dark:1}:{id:q.id,n:q.title,on:state=='done',c:state=='done'?null:`${Quests.progress(S,q)}/${Quests.need(q)}`,d:state=='done'?`Finished! You helped ${q.name}.`:state=='ready'?`Done! Go back to ${q.name} in ${PLACES[q.home]} for your prize.`:`${q.task}. Prize: ${Quests.prize(q)}.`}})};
-const PLACES={town:'your village',village:'Snowbell Village',emberfall:'Emberfall Village',hollow:'Glowmoss Village'};
+const PLACES={town:'your village',village:'Snowbell Village',emberfall:'Emberfall Village',hollow:'Glowmoss Village',city:'Hoshizora City'};
 let closePanel=null;
 const bag=()=>mode=='walk'&&scene(()=>new Promise(done=>{
   const el=$('inv'),make=(par,key,txt,f)=>{const b=document.createElement('button');b.dataset.k=key;b.textContent=txt;b.onclick=()=>{wake();f(b)};par.append(b);return b};let tab='Items',sel='';
@@ -857,12 +935,19 @@ const VILLAGERS={
   oboro:()=>[['Oboro the guard',S.wonDeep?'The dark is just dark now. Nothing is looking back at me. It is lovely.':S.lv<62?'Beetles and mushrooms live close to the gate. Start with those. Lightning attacks hurt the water monsters!':S.lv<FOES.below.best?'The far caves are for strong ninjas only: Stone Guardians in the south, Crystal Golems everywhere. Guard when they wind up!':'You are ready. When IT turns off the light, do not panic. Count to three, then block!']],
   sumi:()=>[['Auntie Sumi',S.wonDeep?'We are having a star party tonight! You are the guest of honor.':oneOf(['A visitor! Sit, sit! Have some mushroom stew. Yes, it is supposed to glow.','We dug this house ourselves. If you want a bigger kitchen, you just keep digging.','People up there have a SKY? With nothing on top? That sounds dangerous.'])]],
   dot:()=>[['Dot',S.wonDeep?'I drew you! You are the one with the big sword and the big smile.':oneOf(['I am not scared of the dark. The dark is scared of ME.','Did it hurt when you fell? You made a REALLY big noise!','Mama says do not feed the Moon Slimes. I did. Now there are two.'])]],
+  lightgate:()=>[['Cracked wall',World.caveOpen(S)?'The wall fell down when the last boss did. Warm light shines out of a cave behind it.':'There is a thin line of light in the crack. Something is behind this wall!']],
+  oldtree:()=>[['The oldest tree','The sign says: GREAT WISTERIA. MORE THAN 500 YEARS OLD. Wait... this is the tree from your village!'],['The oldest tree','Somebody carved a tiny ninja and a cat into the bark. So this city is your home, a very long time from now.']],
+  aoi:()=>[['Aoi from the station',oneOf(['Welcome to Hoshizora! It means starry sky. An old story says that a ninja brought our star back, long ago.','The green train comes by every few seconds. It has not been late since 1964!','Is that a real katana? Please keep it in its sheath on the train.'])]],
+  haru:()=>[['Haru the ramen cook',oneOf(['One bowl of ramen for the ninja! Extra egg, extra noodles, extra everything!','My family has cooked here forever. Our first recipe was mushroom stew that GLOWS. Can you believe it?','Slurp as loud as you can. That is how I know you like it!'])]],
+  riku:()=>[['Riku',oneOf(['Your costume is the best one I have EVER seen! Did you make it yourself?','There is a game about a ninja and a cat in the arcade. The last boss is SO hard.','I pressed perfect ten times in a row! Bet you cannot do that.'])]],
+  sora:()=>[['Sora',oneOf(['Say cheese! This photo will get so many hearts.','That old tree is my favorite place. In spring it feels like the petals are dancing.','A rope comes out of that manhole in the park. The city says nobody put it there. Spooky!'])]],
+  mori:()=>[['Officer Mori',oneOf(['The cars here always stop for people. But look left and right anyway!','No running on the crossing, please. Yes, ninjas too.','Somebody called about a person with a sword and a cat. You look nice, so carry on.'])]],
   deepgate:()=>[['Rocky gate',World.deepOpen(S)?'The rocks have crumbled. Behind them is a quiet little path. It is almost too quiet.':'Big rocks block the way. The heat of Infernos glued them together.']],
   deepsign:()=>[['Scratched sign',S.wonDeep?'Somebody drew a big star over the warning.':`TURN BACK! ${FOES.below.n} waits in the dark. Do not go on below level ${FOES.below.best}! You are level ${S.lv}. If the light goes out: count 1, 2, 3, then BLOCK.`]],
   phoenix(){if(!S.wonFire)return[['The stone phoenix','It is cold and gray. People say its fire protected the whole mountain, until Infernos stole it.']];SFX.level();return[['The great phoenix','FWOOOSH! Warm golden fire dances over its wings. It looks happy.']]},
   homura:()=>S.wonFire?[['Chief Homura','You beat Infernos, and our phoenix burns again! We will tell this story around every fire, forever.']]:[['Chief Homura','Welcome to Emberfall Village! Mind your toes, the lava is hot.'],['Chief Homura','Infernos, the king of the volcanoes, stole the fire of our phoenix. Now the lava gets higher every day.'],['Chief Homura',S.lv<FOES.infernos.best?`Infernos is a monster of level ${FOES.infernos.best}. Train in our dojo and out in the volcanoes first!`:'You burn brighter than any lava. Go and bring back our fire!']],
   hibi:()=>[['Hibi',S.wonFire?'Mister Toasty did a backflip when Infernos lost!':oneOf(['This is Mister Toasty. He only burns things by accident!','I can hold my breath longer than a bat can fly. I checked.','There is a sword in the north-east of the volcanoes. A DRAGON sword!'])]],
-  kaji:()=>[['Kaji the cook',S.wonFire?'Phoenix fire makes the best grilled fish. Try some!':oneOf(['I cook on lava. It takes two seconds. Sometimes one.','There is a cool blue spring in the middle of the volcanoes. It heals you for free.','Tetsu in the wisteria village can use volcano loot to make your katana even better.'])]],
+  kaji:()=>[['Kaji the cook',S.wonFire?'Phoenix fire makes the best grilled fish. Try some!':oneOf(['I cook on lava. It takes two seconds. Sometimes one.','There is a chi orb in the middle of the volcanoes. Touch it, and you feel brand new for free!','Tetsu in the wisteria village can use volcano loot to make your katana even better.'])]],
   rin:()=>[['Rin the guard',S.wonFire?'It is quiet out there. I miss yelling at the crabs.':S.lv<32?'Fire Imps and Ash Bats live close by. Start with those!':S.lv<FOES.infernos.best?'Obsidian Samurai guard the north, and Magma Golems guard the south. Guard when they wind up!':'You are ready for Infernos. Go get him!']],
   firesign:()=>[['Burnt sign',S.wonFire?'Somebody wrote: INFERNOS WAS HERE. NOT ANYMORE!':`DANGER! Infernos ahead. Do not enter below level ${FOES.infernos.best}, and train in all the dojos first! You are level ${S.lv}. Ice attacks hurt fire monsters the most.`]],
   firegate:()=>[['Smoking gate',World.fireOpen(S)?'The rocks have melted away. Hot wind blows from the volcanoes.':'Hot rocks block the way. Something big and furry is guarding this place...']],
@@ -887,8 +972,8 @@ async function use(o){
   if(o.id=='elder'){
     if(S.won){const news=S.wonDeep?'You even brought light to the world below! You are the greatest ninja who ever lived.':S.wonFire?'The oni, the yeti AND Infernos! But my old bones feel the ground shaking. There is a quiet path behind the lair of Infernos. Be careful where you step.':S.wonSnow?"You beat the oni AND the yeti! But I smell smoke. A path to the volcanoes has opened behind the yeti's cave.":World.snowOpen(S)?"You did it, young one! And I feel a cold wind from behind the oni's lair. A path to the Snowy Mountains is open.":`You did it, young one. Look how the wisteria glows! Train until level ${SNOW_LEVEL}, and a frozen path will open behind the oni's lair.`;
       if(!S.seenSnow)return talk([['Elder Fuji',news]]);
-      const trips=[['Snowbell Village','village'],...(S.seenFire?[['Emberfall Village','emberfall']]:[]),...(S.seenDeep?[['Glowmoss Village','hollow']]:[])],i=await talk([['Elder Fuji',news+' My old magic can send you far away. Where do you want to go?']],[...trips.map(([n])=>({n})),{n:'Not now'}]);
-      if(trips[i]){SFX.poof();enter(trips[i][1],12.5,10)}return}
+      const trips=[['Snowbell Village','village'],...(S.seenFire?[['Emberfall Village','emberfall']]:[]),...(S.seenDeep?[['Glowmoss Village','hollow']]:[]),...(S.seenCity?[['Hoshizora City','city']]:[])],i=await talk([['Elder Fuji',news+' My old magic can send you far away. Where do you want to go?']],[...trips.map(([n])=>({n})),{n:'Not now'}]);
+      if(trips[i]){SFX.poof();const[,to]=trips[i];enter(to,...(to=='city'?[18.600,15.400]:[12.5,10]))}return}
     if(!S.quest){await talk([['Elder Fuji','Ah, you are awake. Listen well. Kurogane the oni has moved into our bamboo grove.'],['Elder Fuji','He put out the three stone lanterns and sealed himself behind a gate. Monsters follow him.'],['Elder Fuji','Light all three lanterns and the gate will open. Every win gives you XP, and tougher monsters teach you more.'],['Elder Fuji','In battle, press Space or tap to stop the ring. To hit, stop it between the two green circles. Outside them, you miss! The white circle in the middle is a perfect hit.'],['Elder Fuji','When a monster attacks, stop the ring on the white circle to block.'],['Elder Fuji','And do not go alone. Mochi the cat naps by the pond. Pet her, and she may come with you!']]);S.quest=1;return}
     return talk([['Elder Fuji',S.lit.length<3?`${S.lit.length} of 3 lanterns are burning. Go through the red gate to the east.`:'All the lanterns burn! When Kurogane raises his club, guard. Remember that.']])}
   if(o.id=='nekomi')return S.mochi?shop('Nekomi the cat trainer',()=>[mochiItem()]):talk([['Nekomi the cat trainer','Meow! I mean, hello! I train cats to fight like tigers.'],['Nekomi the cat trainer',S.quest?'See the cat by the pond? Pet her, then bring her to me!':'Talk to the elder first. Then make friends with the cat by the pond!']]);
@@ -905,6 +990,10 @@ async function use(o){
   if(o.id=='kazan')return shop('Kazan',()=>[riceSale(),teaSale(),sale('Phoenix charm',PHOENIX_PRICE,Hero.perks(CHARMS.phoenix),()=>S.charms.push('phoenix'),S.charms.includes('phoenix')),lootSale()]);
   if(o.id=='mosu')return inn('Mosu','Welcome to the Moss Inn! Our beds are real moss, so please do not water them. Rest for free, but the monsters come back while you sleep.','Good morning! Or good night. Down here, nobody knows.');
   if(o.id=='sabi')return shop('Sabi',()=>[riceSale(),teaSale(),sale('Moss charm',MOSS_PRICE,Hero.perks(CHARMS.moss),()=>S.charms.push('moss'),S.charms.includes('moss')),sale('Extra charm slot',CHARM_SLOT_PRICE,'Wear 2 charms! Only one per ninja',()=>S.charmSlot=1,S.charmSlot),lootSale()]);
+  if(o.id=='yui')return inn('Yui','Welcome to the Hoshizora Hotel! Heroes sleep for free. The monsters in the old worlds come back while you sleep.','Good morning! Your cat ordered breakfast. Twice.');
+  if(o.id=='ken')return shop('Ken',()=>[riceSale(),teaSale(),sale('Neon charm',NEON_PRICE,Hero.perks(CHARMS.neon),()=>S.charms.push('neon'),S.charms.includes('neon')),lootSale()]);
+  if(o.id=='vending'){const i=await talk([['Vending machine','Bzzzt! It glows in the dark and hums a little song.']],[{n:'Green tea, 10 gold',d:'Ice cold!',off:S.gold<10},{n:'Not now'}]);if(i)return;S.gold-=10;S.tea++;SFX.ok();note(140,.12,.16,'square',.08,70);hud();return talk([['Vending machine','CLONK! A can of green tea falls out.']])}
+  if(o.id=='skyrope')return climbUp();if(o.id=='manhole')return backDown();
   if(o.id=='rope')return climbDown();
   if(o.id=='lift'){const ways=[['The volcanoes','volcano',45,15],['Your village','town',12.5,10]],way=ways[await talk([['Old lift','A basket on a very long rope. A sign says: PULL TWICE TO GO UP.']],[...ways.map(([n])=>({n})),{n:'Not now'}])];if(way){SFX.poof();enter(...way.slice(1))}return}
   if(o.id=='tea'){const i=await talk([['Hana',"Welcome! Rest here for free. But monsters come back while you sleep, so you can train on them again."]],[{n:'Rest',d:'Full health and chi'},{n:'Not now'}]);if(!i){rest();await talk([['Hana','Good as new. Be careful out there!']])}return}
@@ -916,6 +1005,7 @@ async function use(o){
   if(o.id=='kid')return talk([['Kenji',S.wonSnow?'You saved my sister! You are the coolest ninja EVER!':S.won?'You beat a real ONI?! My sister Aiko went to the Snowy Mountains and never came back. Can you find her?':['I heard there is a legendary sword in the south-east of the grove. A captain guards it!','If a monster winds up a big attack, pick Guard. My sister taught me that.','A blue spring in the grove heals you for free. I drank it once. I burped for an hour.','Monsters sometimes drop lucky charms! Put one on in your inventory.','Monsters cannot see behind them. Sneak up from the back and you get a free hit!','If an angry monster catches you, it hits first. Run, or get ready to block!'][R()*6|0]]]);
   if(o.id=='cat'){SFX.perfect();if(!Mochi.join(S))return talk([['Mochi','Purrrrr. Mochi looks over at the elder. Maybe he needs your help.']]);
     things=things.filter(t=>t!=o);trail=[{x:o.x,y:o.y},{x:S.x,y:S.y}];SFX.level();return talk([['Mochi','Purrrrr! Mochi rubs against your leg. She wants to come with you!'],['Mochi joined your team!',`She scratches after your turn, and harder if you hit a perfect press. From level ${MOCHI.purrLevel} she can purr to heal you.`]])}
+  if(o.id=='chiorb'){S.hp=S.maxhp;S.mp=S.maxmp;SFX.heal();hud();return talk([['Chi orb','Vmmm... Warm blue light flows into your hands. Your health and chi are full.']])}
   if(o.id=='spring'){S.hp=S.maxhp;S.mp=S.maxmp;SFX.heal();hud();return talk([[S.map=='snow'?'Hot spring':'Blue spring',S.map=='snow'?'Warm, bubbly water. Your health and chi are full.':'Cool, sweet water. Your health and chi are full.']])}
   if(o.id=='gate')return talk([['Sealed gate',S.lit.length<3?`A paper seal holds it shut. ${3-S.lit.length} stone lantern${S.lit.length==2?' is':'s are'} still dark.`:'The seal has burned away. You can hear heavy breathing beyond.']]);
   if('lan'in o){if(S.lit.includes(o.lan))return talk([['Stone lantern','It burns with a warm, steady light.']]);S.lit.push(o.lan);SFX.level();hud();return talk([['Stone lantern',S.lit.length<3?`Fire leaps up! ${S.lit.length} of 3 lanterns burn.`:'The last flame rises. Far to the east, a seal burns away and a gate swings open!']])}
@@ -1074,7 +1164,7 @@ const BOSS_TALK={
 const RESCUE={town:['Hana','You are safe now. The villagers carried you home.'],snow:['Aiko','I found you in the snow and carried you to my camp.'],emberfall:['Akari','Rin pulled you out of the smoke, just in time!'],hollow:['Mosu','Oboro heard you snoring in the dark and carried you home.']};
 const meet=f=>scene(async()=>{const F=FOES[f.k];if(F.boss)Dream.face(S,f.k);if(F.boss)await talk(BOSS_TALK[f.k].before());
   const r=await battle(F,Combat.opening({mood:f.mood,boss:F.boss}));grace=2;
-  if(r=='win'){S.dead.push(f.i);foes=foes.filter(x=>x!=f);if(F.boss)S[F.wins]=1;const moved=Quests.beat(S,f.k);await rewards(F,Loot.drop(S,f.k));for(const q of moved)toast(`${q.title}: ${Quests.progress(S,q)} of ${Quests.need(q)}`+(Quests.state(S,q)=='ready'?`. Go back to ${q.name}!`:''));if(F.boss){save();if(f.k=='below')await finale();await talk(BOSS_TALK[f.k].after());enter('town',22,10)}}
+  if(r=='win'){S.dead.push(f.i);foes=foes.filter(x=>x!=f);if(F.boss)S[F.wins]=1;const moved=Quests.beat(S,f.k);await rewards(F,Loot.drop(S,f.k));for(const q of moved)toast(`${q.title}: ${Quests.progress(S,q)} of ${Quests.need(q)}`+(Quests.state(S,q)=='ready'?`. Go back to ${q.name}!`:''));if(F.boss){save();if(f.k=='below')await finale();await talk(BOSS_TALK[f.k].after());if(f.k=='below')await wallFalls();else enter('town',22,10)}}
   else if(r=='lose'){const p=World.wakeUp(S.map);rest();enter(p.map,p.x,p.y);const[who,what]=RESCUE[p.map];await talk([[who,what+' You kept your levels and your gold, so try again!']])}
   else Monster.sendHome(f)});
 
@@ -1091,12 +1181,28 @@ function drawHole(hole){const{x,y,crack,open:k,drop}=hole;X.save();X.translate(x
     for(const o of rubble){const t=k+drop;if(t>1.9)break;const r=o.r*(1+k*.3),up=o.v*Math.sin(Math.min(1,t*.55)*Math.PI);E(X,'#3a262f',Math.cos(o.a)*r,Math.sin(o.a)*r*.6-up,o.s,o.s*.8);E(X,'#7a5a62',Math.cos(o.a)*r-1,Math.sin(o.a)*r*.6-up-2,o.s*.6,o.s*.4)}}if(hole==oldHole){X.translate(-3.300*T,.2*T);hangingRope(X)}X.restore()}
 /* climbing down the rope: down is how deep you are, dark is how black the screen is. Both go from 0 to 1 */
 let climb=null;
-const sink=(x,y,draw)=>{const{down}=climb,k=1-down*.5;if(down>=1)return;X.save();X.translate(x*T,y*T+down*58);X.scale(k,k);X.globalAlpha=Math.min(1,(1-down)*2.5);X.translate(-x*T,-y*T);draw();X.restore()};
+const sink=(x,y,draw)=>{const{down}=climb,k=1-down*.5;if(!down)return draw();if(down>=1)return;X.save();X.translate(x*T,y*T+down*58);X.scale(k,k);X.globalAlpha=Math.min(1,(1-down)*2.5);X.translate(-x*T,-y*T);draw();X.restore()};
 async function climbDown(){
   dir=1;climb={down:0,dark:0,x:HOLE.x-1.350,y:HOLE.y+.1};const hands=setInterval(()=>{if(climb&&climb.down<1&&!calm)moving+=.03},30);
   try{SFX.ok();await Promise.all([tween(S,'x',climb.x,350),tween(S,'y',climb.y,350)]);trail=[{x:S.x+.5,y:S.y}];tween(climb,'dark',1,1300);await tween(climb,'down',1,1300);
     enter('hollow',4.6,10.5);climb.down=0;dir=0;await tween(climb,'dark',0,600)
   }finally{clearInterval(hands);moving=0;climb=null}}
+/* up the rope, out of the dark and into the city. up goes from 0 to 1 */
+async function climbUp(){
+  const first=!S.seenCity,rope=things.find(o=>o.id=='skyrope');climb={down:0,dark:0,up:0,white:0};
+  try{SFX.ok();dir=1;await Promise.all([tween(S,'x',rope.x,350),tween(S,'y',rope.y+.1,350)]);for(let i=0;i<8;i++)note(262*2**(SCALE[i]/12),i*.32,.5,'triangle',.06);await tween(climb,'up',1,calm?1200:3000);
+    enter('city',19,19.500);Object.assign(climb,{up:0,white:1});dir=0;await tween(climb,'white',0,900)}finally{climb=null}
+  if(first)await talk([['You','Fresh air! I made it! Wait... where are the bamboo and the mountains?'],['You','Lights in every color! Houses as high as the sky! And wagons that move without horses!'],...(S.mochi?[['Mochi','Meow?! (She smells fish. This place is fine.)']]:[]),['Hoshizora City','You climbed so far that you came out in a different time. This is Japan, hundreds of years after your adventure!']])}
+async function backDown(){climb={down:0,dark:0};try{SFX.ok();tween(climb,'dark',1,700);await tween(climb,'down',1,700);enter('ropecave',16.200,6.900);climb.down=0;dir=0;await tween(climb,'dark',0,500)}finally{climb=null}}
+/* after the last boss: the wall behind it breaks */
+async function wallFalls(){enter('deep',67.500,20);dir=3;rumble(14);SFX.hit();await wait(700);await talk([['You','Whoa! The wall behind it fell down! There is a warm light in the east. Where does it come from?']])}
+/* the way up: the cave slides down past you, and the lights of the city come closer */
+function ropeShaft(){const v=climb.up,s=clamp(Math.min(W/420,H/420),.8,2),run=v*2600*s,mx=W/2,g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,v>.6?'#5a3a9a':'#16224a');g.addColorStop(1,'#04060f');X.fillStyle=g;X.fillRect(0,0,W,H);
+  glow(X,mx,-20,H*(.35+v*.95),'#ffe9a899');glow(X,mx-W*.12,0,H*.6*v+1,'#ff5fd077');glow(X,mx+W*.12,0,H*.6*v+1,'#5fe0ff77');E(X,'#fff8e0',mx,-4,W*(.05+.2*v),(12+60*v)*s);
+  for(const[layer,near]of[[.55,0],[1,1]])for(const e of[-1,1]){const step=74*s,off=(run*layer)%step;X.fillStyle=near?'#1b2850':'#101a38';X.beginPath();X.moveTo(e<0?0:W,-step*2);for(let i=-2;i<=H/step+2;i++){const n=i-Math.floor(run*layer/step),w=(near?.15:.25)*W+seed(n*3+near*7+e+400)*W*.08,y=i*step+off;X.lineTo(e<0?w:W-w,y);X.lineTo(e<0?w*.8:W-w*.8,y+step*.55)}X.lineTo(e<0?0:W,H+step*2);X.fill()}
+  L(X,'#2a1608',9*s,`M${mx} -10 V${H+10}`);L(X,'#c99a5a',6*s,`M${mx} -10 V${H+10}`);for(let i=-1;i<H/(70*s)+1;i++){const y=i*70*s+run%(70*s);E(X,'#2a1608',mx,y,9*s,7*s);E(X,'#dcb070',mx,y-1,7*s,5*s)}
+  const pull=calm?0:Math.sin(v*38),hy=H*.62+pull*7*s;if(S.mochi){X.save();X.translate(mx+34*s,hy-24*s);paintCat(0,0,s*.95,false);X.restore()}X.save();X.translate(mx,hy+40*s);X.rotate(pull*.05);paint(X,{art:'hero',cheer:.9+pull*.1},0,0,s*1.500,1,calm?0:v*14);X.restore();
+  const white=clamp((v-.82)/.18,0,1);if(white){X.globalAlpha=white;X.fillStyle='#fff8e8';X.fillRect(0,0,W,H);X.globalAlpha=1}}
 /* sinks somebody into the hole, or lets them lie on the moss after the landing */
 const tumble=(x,y,draw)=>{if(climb)return sink(x,y,draw);if(!fall)return draw();const{drop,wake}=fall,k=1-drop*.75;if(drop>=1)return;X.save();X.translate(x*T,y*T);if(wake){X.translate(18,-6);X.rotate(-Math.PI/2)}else if(drop){X.globalAlpha=Math.min(1,2.2-drop*2.2);X.translate(0,drop*46);X.rotate(calm?0:drop*2.4);X.scale(k,k)}X.translate(-x*T,-y*T);draw();X.restore()};
 /* deep under the world: rock walls fly up past you, and the light gets smaller and smaller */
@@ -1219,8 +1325,9 @@ const FINALE_VIEWS={
 function finaleScreen(){const gy=(H-($('dlg').offsetHeight||110)-16)*.9,s=clamp(Math.min(W/250,gy/170),1,3.200),{scene,k}=movie;X.save();if(shake>.3&&opt('shake'))X.translate((R()-.5)*shake*2,(R()-.5)*shake*2);FINALE_VIEWS[scene.id](k,{gy,s,scene});X.globalAlpha=1;X.restore()}
 
 /* ---------- world update ---------- */
-const free=(x,y,r=.28)=>{for(const[i,j]of[[x-r,y-r],[x+r,y-r],[x-r,y],[x+r,y]])if(!open(S.map,Math.floor(i),Math.floor(j))||World.inHole(S,i,j))return false;return!things.some(o=>o.solid&&Math.hypot(o.x-x,(o.y-y)*1.3)<.55)};
+const free=(x,y,r=.28)=>{for(const[i,j]of[[x-r,y-r],[x+r,y-r],[x-r,y],[x+r,y]])if(!open(S.map,Math.floor(i),Math.floor(j))||World.inHole(S,i,j)||S.map=='city'&&Traffic.blocks(traffic,i,j))return false;return!things.some(o=>o.solid&&Math.hypot(o.x-x,(o.y-y)*1.3)<.55)};
 function walk(dt){
+  if(S.map=='city')traffic=Traffic.update(traffic,S,dt);
   S.time+=dt;grace-=dt;let x=(keys.r||0)-(keys.l||0)+stick.x,y=(keys.d||0)-(keys.u||0)+stick.y;const l=Math.hypot(x,y);
   if(l>.1){const v=Walk.speed(running())*dt/Math.max(1,l);if(free(S.x+x*v,S.y))S.x+=x*v;if(free(S.x,S.y+y*v))S.y+=y*v;moving+=Walk.advance(dt,running());dir=Math.abs(x)>Math.abs(y)?(x<0?2:3):y<0?1:0;Mochi.follow(trail,S.x,S.y)}else moving=0;
   if(S.map=='town'&&S.x>26.2){if(S.quest)return enter('dungeon',1.6,13);S.x=25.6;keys.r=0;stick.x=0;return void scene(()=>talk([['You','I should talk to the elder first. He is under the big wisteria.']]))}
@@ -1271,27 +1378,30 @@ function stage(gy,s){const snow=S?.map=='snow',fire=S?.map=='volcano',deep=S?.ma
 /* the last step of every picture: fewer colors, like an old game console */
 function finish(){if(!detail)return;const d=X.getImageData(0,0,cv.width,cv.height);Pixels.fewerColors(d.data,cv.width,still.x,still.y);X.putImageData(d,0,0)}
 function world(){
-  if(fall?.air)return shaft();
+  if(fall?.air)return shaft();if(climb?.up)return ropeShaft();
   const M=MAPS[S.map],vw=W/z,vh=H/z,k=calm?1:.12;cam.x+=(S.x*T-cam.x)*k;cam.y+=(S.y*T-24-cam.y)*k;
   const lim=(v,s,m)=>s>m?m/2:clamp(v,s/2,m-s/2),snap=v=>detail?Math.round(v*detail)/detail:v,cx=snap(lim(cam.x,vw,M.w*T)-vw/2),cy=snap(lim(cam.y,vh,M.h*T)-vh/2);if(detail){still.x=Math.round(cx*detail);still.y=Math.round(cy*detail)}
-  X.fillStyle=M.cave?'#0a1024':M.deep?'#111a36':M.room?'#1b1430':M.dark?'#0f2a30':M.snow?'#bccde6':M.fire?'#33222b':'#3f7a50';X.fillRect(0,0,W,H);X.save();X.scale(z,z);if(fall&&shake>.3&&opt('shake'))X.translate((R()-.5)*shake,(R()-.5)*shake);X.translate(-cx,-cy);X.drawImage(ground(S.map),0,0,M.w*T,M.h*T);if(fall?.crack)drawHole(fall);else if(!fall&&World.holeOpen(S))drawHole(oldHole);
+  X.fillStyle=M.city?'#3a3753':M.cave?'#0a1024':M.deep?'#111a36':M.room?'#1b1430':M.dark?'#0f2a30':M.snow?'#bccde6':M.fire?'#33222b':'#3f7a50';X.fillRect(0,0,W,H);X.save();X.scale(z,z);if(fall&&shake>.3&&opt('shake'))X.translate((R()-.5)*shake,(R()-.5)*shake);X.translate(-cx,-cy);X.drawImage(ground(S.map),0,0,M.w*T,M.h*T);if(fall?.crack)drawHole(fall);else if(!fall&&World.holeOpen(S))drawHole(oldHole);
   if(M.fire)for(let y=Math.max(0,cy/T|0);y<Math.min(M.h,(cy+vh)/T+1);y++)for(let x=Math.max(0,cx/T|0);x<Math.min(M.w,(cx+vw)/T+1);x++)if(M.g[y][x]=='l'){const s=seed(x*7+y*31),k=((calm?0:now*.45)+s)%1;X.globalAlpha=1-k;E(X,'#ffe88a',x*T+8+s*32,y*T+38-seed(s*5)*26,2+k*7,1+k*4)}X.globalAlpha=1;
   if(M.deep)for(let y=Math.max(0,cy/T|0);y<Math.min(M.h,(cy+vh)/T+1);y++)for(let x=Math.max(0,cx/T|0);x<Math.min(M.w,(cx+vw)/T+1);x++)if(M.g[y][x]=='w'){const s=seed(x*7+y*31),k=((calm?0:now*.3)+s)%1;X.globalAlpha=Math.sin(k*Math.PI)*.8;RR(X,'#c9f8ff',x*T+4+s*22,y*T+6+((s*37+k*14)%36),12+s*8,2.4,1)}X.globalAlpha=1;
   if(S.map=='town')for(let i=0;i<3;i++){const a=now*(.4+i*.1)+i*2,x=19.5*T+Math.cos(a)*(62-i*14),y=13.5*T+Math.sin(a)*(26-i*5);X.save();X.translate(x,y);X.rotate(Math.atan2(Math.cos(a)*.42,-Math.sin(a)));P(X,i==1?'#fff7e6':'#ff8a4c','M-14 -5 L-7 0 Q2 -7 11 0 Q2 7 -7 0 L-14 5Z');X.restore()}
   if(detail&&S.map=='town')for(let i=0;i<9;i++){const a=(calm?0:now*.5)+i*1.9,k=.5+.5*Math.sin(a*2);X.globalAlpha=k*.7;X.fillStyle='#d6f6ff';X.fillRect(19.5*T+Math.cos(i*2.4)*86,13.5*T+Math.sin(i*2.4)*46+Math.sin(a)*3,10+i%3*7,2)}X.globalAlpha=1;
   const q=[],x0=(cx/T|0)-1,x1=(cx+vw)/T+1,y0=(cy/T|0)-1,y1=(cy+vh)/T+3;
-  for(let y=Math.max(0,y0);y<Math.min(M.h,y1);y++)for(let x=Math.max(0,x0);x<Math.min(M.w,x1);x++)if(M.g[y][x]=='#'&&!M.room){const v=(x*7+y*13)%6,low=y>0&&M.g[y-1][x]!='#'||y>1&&M.g[y-2][x]!='#';if(M.deep){const wide=!low&&(x*5+y*3)%7<3;q.push([y+1,()=>low?X.drawImage(sprite('cf'+v,72,54,c=>caveFloor(c,v)),x*T-12,y*T-4,72,54):wide?X.drawImage(sprite('cp'+v%2,150,130,c=>cavePillar(c,v)),x*T-51,y*T-80,150,130):X.drawImage(sprite('cw'+v,72,130,c=>caveWall(c,v)),x*T-12,y*T-80,72,130)]);continue}if(M.fire){const wide=[0,1,2].every(j=>[-1,0,1,2].every(i=>'#l'.includes(M.g[y-j]?.[x+i]??'#')))&&(x*5+y*3)%7<3,tree=v%3==1;q.push([y+1,()=>wide?X.drawImage(sprite('fv'+v%2,170,150,c=>volcano(c,v)),x*T-61-v*2,y*T-100-v*7,170+v*4,150+v*7):low?X.drawImage(sprite('fs'+v,72,54,c=>slag(c,v)),x*T-12,y*T-4,72,54):X.drawImage(sprite((tree?'ft':'fk')+v%2,72,130,c=>(tree?burntTree:spikes)(c,v)),x*T-12,y*T-80,72,130)]);continue}if(M.snow){q.push([y+1,()=>low?X.drawImage(sprite('sd'+v,72,54,c=>drift(c,v)),x*T-12,y*T-4,72,54):(x*5+y*3)%7<3?X.drawImage(sprite('sm'+v%2,150,130,c=>mountain(c,v)),x*T-51-v*2,y*T-80-v*7,150+v*4,130+v*7):X.drawImage(sprite('sp'+v%2,72,130,c=>pine(c,v)),x*T-12,y*T-80,72,130)]);continue}q.push([y+1,()=>low?X.drawImage(sprite('u'+v+!!M.dark,72,54,c=>bush(c,v,M.dark)),x*T-12,y*T-4,72,54):X.drawImage(sprite('b'+v+!!M.dark,72,130,c=>bamboo(c,v,M.dark)),x*T-12,y*T-80,72,130)])}
+  for(let y=Math.max(0,y0);y<Math.min(M.h,y1);y++)for(let x=Math.max(0,x0);x<Math.min(M.w,x1);x++)if(M.g[y][x]=='#'&&!M.room){const v=(x*7+y*13)%6,low=y>0&&M.g[y-1][x]!='#'||y>1&&M.g[y-2][x]!='#';if(M.city){q.push([y+1,()=>low?X.drawImage(sprite('ch'+v,72,54,c=>hedge(c,v)),x*T-12,y*T-4,72,54):X.drawImage(sprite('cb'+v,72,130,c=>highrise(c,v)),x*T-12,y*T-80,72,130)]);continue}if(M.deep){const wide=!low&&(x*5+y*3)%7<3;q.push([y+1,()=>low?X.drawImage(sprite('cf'+v,72,54,c=>caveFloor(c,v)),x*T-12,y*T-4,72,54):wide?X.drawImage(sprite('cp'+v%2,150,130,c=>cavePillar(c,v)),x*T-51,y*T-80,150,130):X.drawImage(sprite('cw'+v,72,130,c=>caveWall(c,v)),x*T-12,y*T-80,72,130)]);continue}if(M.fire){const wide=[0,1,2].every(j=>[-1,0,1,2].every(i=>'#l'.includes(M.g[y-j]?.[x+i]??'#')))&&(x*5+y*3)%7<3,tree=v%3==1;q.push([y+1,()=>wide?X.drawImage(sprite('fv'+v%2,170,150,c=>volcano(c,v)),x*T-61-v*2,y*T-100-v*7,170+v*4,150+v*7):low?X.drawImage(sprite('fs'+v,72,54,c=>slag(c,v)),x*T-12,y*T-4,72,54):X.drawImage(sprite((tree?'ft':'fk')+v%2,72,130,c=>(tree?burntTree:spikes)(c,v)),x*T-12,y*T-80,72,130)]);continue}if(M.snow){q.push([y+1,()=>low?X.drawImage(sprite('sd'+v,72,54,c=>drift(c,v)),x*T-12,y*T-4,72,54):(x*5+y*3)%7<3?X.drawImage(sprite('sm'+v%2,150,130,c=>mountain(c,v)),x*T-51-v*2,y*T-80-v*7,150+v*4,130+v*7):X.drawImage(sprite('sp'+v%2,72,130,c=>pine(c,v)),x*T-12,y*T-80,72,130)]);continue}q.push([y+1,()=>low?X.drawImage(sprite('u'+v+!!M.dark,72,54,c=>bush(c,v,M.dark)),x*T-12,y*T-4,72,54):X.drawImage(sprite('b'+v+!!M.dark,72,130,c=>bamboo(c,v,M.dark)),x*T-12,y*T-80,72,130)])}
   for(const o of things)q.push([o.y,()=>{X.save();X.translate(o.x*T,o.y*T);if(o.s)X.scale(o.s,o.s);if(o.npc){const{jump=0,...move}=Welcome.move(o,now);X.save();if(jump&&!calm)X.translate(0,-Math.abs(Math.sin((now-o.hello.at)*7))*13*jump);person(X,{...o.npc,...move,...(jump&&{wave:jump})},Math.abs(S.x-o.x)<2.5&&Math.abs(S.y-o.y)<2.5||jump||Welcome.strength(o,now)?(S.x<o.x?2:3):0);X.restore();Quests.mark(S,o.id)&&questMark(X,Quests.mark(S,o.id))}else{if(o.glow?.())glow(X,0,-30,110,o.gc||'#ffb35c77');if(o.big){const behind=World.hides(o,S)&&o.id!='gate'&&o.id!='pass';o.alpha??=1;o.alpha+=((behind?o.clear||.55:1)-o.alpha)*.2;X.globalAlpha=o.alpha}o.big||o.solid?solid(X,o.big?BUILDING:MONSTER,k=>o.draw(k),true,o):o.draw(X)}X.restore()}]);
   for(const f of foes)q.push([f.y,()=>paintFoe(f)]);
+  if(M.city){q.push([4.900,drawTrain]);for(const one of traffic)q.push([CITY.lanes[one.lane].y,()=>drawCar(one)])}
   if(S.mochi){const p=trail[0],b=moving&&!calm?Math.abs(Math.sin(now*12))*4:0;q.push([p.y-.01,()=>fall?.wake?paintCat(p.x*T,p.y*T,1,true):tumble(p.x,p.y,()=>paintCat(p.x*T,p.y*T-b,1,p.x<=S.x))])}
   q.push([S.y,()=>tumble(S.x,S.y,()=>paint(X,{art:'hero',running:running()},S.x*T,S.y*T,.95,dir,moving))]);
   const mates=Online.friends().filter(f=>f.map==S.map);for(const f of mates){q.push([f.y,()=>{X.save();X.translate(f.x*T,f.y*T);X.scale(.95,.95);person(X,{...Look.toPerson(f.look),running:f.running},f.dir,f.moving?now:0);X.restore()}]);if(f.mochi)q.push([f.y-.01,()=>paintCat(f.x*T+(f.dir==2?34:-34),f.y*T,1,f.dir!=2)])}
-  q.sort((a,b)=>a[0]-b[0]);for(const o of q)o[1]();for(const f of mates){nameTag(`${f.name}, level ${f.lv}${f.fighting?' (fighting)':''}`,f.x*T,f.y*T-98);if(f.talked<GREETING_TIME)bubble(greetingText(f.hello.id),f.x*T,f.y*T-120)}const host=!busy&&hello();if(host)bubble(host.hello.says,host.x*T,host.y*T-(Quests.mark(S,host.id)?132:104)*(host.s||1));if(greeting&&now-greeting.at<GREETING_TIME)bubble(greetingText(greeting.id),S.x*T,S.y*T-120);if(opt('tag')&&!fall&&!climb)nameTag(Titles.name(S),S.x*T,S.y*T-98);X.restore();
+  q.sort((a,b)=>a[0]-b[0]);for(const o of q)o[1]();for(const f of mates){nameTag(`${f.name}, level ${f.lv}${f.fighting?' (fighting)':''}`,f.x*T,f.y*T-98);if(f.talked<GREETING_TIME)bubble(greetingText(f.hello.id),f.x*T,f.y*T-120)}const host=!busy&&hello();if(host)bubble(host.hello.says,host.x*T,host.y*T-(Quests.mark(S,host.id)?132:104)*(host.s||1));if(greeting&&now-greeting.at<GREETING_TIME)bubble(greetingText(greeting.id),S.x*T,S.y*T-120);if(opt('tag')&&!fall&&!climb)nameTag(Names.tag(S,Titles.name(S)),S.x*T,S.y*T-98);X.restore();
   if(detail&&!M.room&&!M.dark&&!M.deep)skyLight(M,cx,cy);
   if(M.deep)darkness(M,cx,cy,vw,vh);
   else if(M.dark){const px=(S.x*T-cx)*z,py=(S.y*T-24-cy)*z,g=X.createRadialGradient(px,py,90*z,px,py,470*z);g.addColorStop(0,'#0b142600');g.addColorStop(.6,'#0b1426a0');g.addColorStop(1,'#0b1426e6');X.fillStyle=g;X.fillRect(0,0,W,H);glow(X,px,py,190*z,'#ffcf8a22')}
-  else{X.fillStyle=M.snow?'#3a5fa012':M.fire?'#ff5a1f12':'#6b3fa01c';X.fillRect(0,0,W,H)}
+  else{X.fillStyle=M.city?'#0e0a4a70':M.snow?'#3a5fa012':M.fire?'#ff5a1f12':'#6b3fa01c';X.fillRect(0,0,W,H)}
+  if(M.city)cityLights(cx,cy);
   if(!M.room)M.snow?drawSnow(X):M.fire?drawEmbers(X):M.deep?drawSpores(X):drawPetals(X,M.dark?'#a57fe899':'#ead9ff');
+  if(climb?.white){X.globalAlpha=climb.white;X.fillStyle='#fff8e8';X.fillRect(0,0,W,H);X.globalAlpha=1}
   if(climb?.dark){X.globalAlpha=climb.dark;X.fillStyle='#02030a';X.fillRect(0,0,W,H);X.globalAlpha=1}
   if(fall?.wake>.45){X.globalAlpha=(fall.wake-.45)/.55;X.fillStyle='#02030a';X.fillRect(0,0,W,H);X.globalAlpha=1}}
 
@@ -1470,6 +1580,12 @@ function lookScreen(){
   $('random').onclick=()=>{wake();SFX.perfect();setLook(Look.random());draw('');$('random').focus()};$('lookdone').onclick=()=>{SFX.ok();closePanel()};
   el.hidden=false;menuEl=el;draw(tab)}
 $('ninja').onclick=()=>{wake();lookScreen()};
+/* Name in the main menu */
+const typedNames=()=>Names.read({name:$('myname').value,called:$('mycall').value});
+const drawNaming=()=>{const you=Names.you(typedNames());$('namesay').textContent=you?`Villagers will say: "Hi, ${you}!"`:'Villagers will call you "ninja".'};
+function nameScreen(){const el=$('naming');$('myname').value=names.name;$('mycall').value=names.called;$('netname').textContent=`In multiplayer, your friends see your safe name instead: ${Friends.nickname(mine.name)}.`;drawNaming();closePanel=()=>{closePanel=menuEl=null;el.hidden=true;$('called').focus()};el.hidden=false;menuEl=el;$('myname').focus()}
+$('called').onclick=()=>{wake();nameScreen()};$('nameform').oninput=drawNaming;$('nameoff').onclick=()=>{SFX.ok();closePanel()};
+$('nameform').onsubmit=e=>{e.preventDefault();SFX.perfect();setNames(typedNames());mainMenu(load());closePanel()};
 
 /* ---------- account: log in, and keep your ninja there ---------- */
 const ACCOUNT_KEY='wisteria-blade-account',SAVE_WAIT=8000;let saveTimer=0;
@@ -1478,7 +1594,7 @@ const saveNow=()=>{clearTimeout(saveTimer);saveTimer=0;const here=ninjaHere();re
 function saveSoon(){if(!saveTimer&&Cloud.status().state=='in')saveTimer=setTimeout(saveNow,SAVE_WAIT)}
 addEventListener('visibilitychange',()=>{if(document.hidden&&saveTimer)saveNow()});
 /* the ninja from your account takes over. Only on the main menu, never in the middle of a game */
-function useNinja(entry){if(!entry)return;try{localStorage.setItem(own(KEY),JSON.stringify(entry.save))}catch{}setLook(entry.look);mainMenu(Hero.fromSave(entry.save))}
+function useNinja(entry){if(!entry)return;try{localStorage.setItem(own(KEY),JSON.stringify(entry.save))}catch{}setLook(entry.look);if(Names.you(entry.save))setNames(entry.save);mainMenu(Hero.fromSave(entry.save))}
 /* yes or no, remembered on this computer. online: the player pressed "Also save online" */
 const flag=key=>{let on=(()=>{try{return localStorage.getItem(key)=='yes'}catch{return false}})();return{get on(){return on},set on(yes){on=yes;try{yes?localStorage.setItem(key,'yes'):localStorage.removeItem(key)}catch{}}}};
 const login=flag('wisteria-blade-login'),online=flag('wisteria-blade-online');
@@ -1489,7 +1605,7 @@ const PLAYERS_KEY='wisteria-blade-players';let accountView='login',sureOf='';   
 const loadPlayers=()=>{try{return Players.read(JSON.parse(localStorage.getItem(PLAYERS_KEY)))}catch{return[]}};
 const showAccount=view=>{accountView=view;drawAccount();focusAccount()};
 /* changes whose ninja is on the main menu */
-const playAs=name=>{player=name;try{name?localStorage.setItem(PLAYER_KEY,name):localStorage.removeItem(PLAYER_KEY)}catch{}setLook(Look.clean(loadLook()));mainMenu(load())};
+const playAs=name=>{player=name;try{name?localStorage.setItem(PLAYER_KEY,name):localStorage.removeItem(PLAYER_KEY)}catch{}setLook(Look.clean(loadLook()));loadNames();mainMenu(load())};
 async function createAccount(){const players=loadPlayers(),name=$('newname').value,wrong=Players.problem(name,players);if(wrong){$('accsay').textContent=wrong;$('newname').focus();return}
   $('create').disabled=true;try{const password=Players.newPassword(),made=await Players.create(name,password);localStorage.setItem(PLAYERS_KEY,JSON.stringify([...players,made]));
     $('cardname').textContent=made.name;$('cardpass').textContent=password;$('newname').value='';logIn(made.name,true);SFX.level();showAccount('card')}
@@ -1579,10 +1695,10 @@ function openSettings(){
   const draw=focus=>{const top=$('options').scrollTop;$('settabs').innerHTML=$('options').innerHTML='';for(const t of tabs)button($('settabs'),t,t,t==tab,()=>{tab=t;draw(t)});rows[tab=='Titles'?'titles':'list']($('options'));$('options').scrollTop=top;el.querySelector(`[data-k="${focus}"]`)?.focus({preventScroll:true})};
   closePanel=()=>{closePanel=null;paused=false;el.hidden=true;menuEl=menuBefore;if(mode!='title'&&!menuBefore)document.activeElement.blur();else if(focusBefore?.isConnected&&focusBefore!=document.body)focusBefore.focus();else if(menuBefore)btns()[0]?.focus();if(mode=='walk'&&!busy)save()};
   $('setdone').onclick=()=>{SFX.ok();closePanel()};$('quit').hidden=!canQuit();$('quit').onclick=quit;el.hidden=false;menuEl=el;draw(tab)}
-function begin(s){oldTab=false;S=s;mode='walk';$('title').hidden=true;$('hud').hidden=$('goal').hidden=false;enter(S.map,S.x,S.y);show()}
+function begin(s){oldTab=false;S=Object.assign(s,names);mode='walk';$('title').hidden=true;$('hud').hidden=$('goal').hidden=false;enter(S.map,S.x,S.y);show()}
 const intro=()=>{begin(Hero.create());scene(()=>talk([['Wisteria Blade',touch?'Move with the stick on the left, and tap Run to go faster. The red button talks to people and opens things. Your inventory is at the top.':'Move with the arrow keys or WASD, and hold Shift to run. Press Space to talk and open things. Press B for your inventory.']]))};
 /* the main menu, with Continue if there is a saved game */
-let sure;const mainMenu=saved=>{$('cont').hidden=!saved;$('new').className=saved?'':'main';$('new').textContent='New game';sure=!saved;$('cont').onclick=()=>{wake();begin(load()||saved)}};mainMenu(load());
+let sure;const mainMenu=saved=>{$('calledsmall').textContent=names.name||names.called||'Pick one';$('cont').hidden=!saved;$('new').className=saved?'':'main';$('new').textContent='New game';sure=!saved;$('cont').onclick=()=>{wake();begin(load()||saved)}};mainMenu(load());
 $('new').onclick=()=>{wake();if(!sure){sure=true;$('new').textContent='Erase save and start?';return}intro()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:mode=='title'?null:S,net:Online.status().id}));const boot=d=>{if(d?.s&&mode=='title')begin(Hero.fromSave(d.s));if(Server.clean(d?.net))joinServer(d.net)};if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 drawAccount();if(login.on&&online.on)goOnlineSave();

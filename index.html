@@ -9,7 +9,7 @@
 </head><body>
 <canvas id="cv" aria-label="Wisteria Blade game world"></canvas><canvas id="ink" aria-hidden="true"></canvas>
 <div id="title"><h1>Wisteria Blade</h1><p>An oni has stolen the light from the bamboo grove. Only one young ninja is brave enough to walk in.</p>
-<div><button id="cont" class="main">Continue</button><button id="new" class="main">New game</button><button id="ninja">My ninja</button><button id="multi">Multiplayer<small id="myid"></small></button><button id="acc">Account<small id="accsmall"></small></button><button id="install" hidden>Install app</button></div></div>
+<div><button id="cont" class="main">Continue</button><button id="new" class="main">New game</button><button id="ninja">My ninja</button><button id="called">Name<small id="calledsmall"></small></button><button id="multi">Multiplayer<small id="myid"></small></button><button id="acc">Account<small id="accsmall"></small></button><button id="install" hidden>Install app</button></div></div>
 <div id="hud" hidden><b><span id="hl"></span><span id="hg"></span></b><span id="ttl"></span><div class="bar"><i id="hb" style="background:var(--hp)"></i><em id="ht"></em></div><div class="bar"><i id="mb" style="background:#3f8fd6"></i><em id="mt"></em></div><div class="bar"><i id="xb" style="background:#b8862b"></i><em id="xt"></em></div></div>
 <div id="goal" hidden></div>
 <div id="top"><span id="net" hidden></span><button id="hi" hidden>Say hi</button><button id="bag" hidden>Inventory</button><button id="gear">Settings</button></div><button id="skip" hidden>Skip</button>
@@ -34,6 +34,8 @@
 <form id="accmove" autocomplete="off" hidden><p>Paste the ninja code that you copied on the other website or phone.</p><label>Ninja code<input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="NINJA1..."></label><div class="row"><button id="usecode" class="main">Get my ninja</button><button id="moveback" type="button">Back</button></div></form>
 <div id="accshare"><p class="note">Playing on another website or phone too? Copy your code here and paste it there. Keep it secret, because it has your whole ninja in it!</p><div class="row"><button id="copycode">Copy my ninja code</button><button id="havecode">I have a code</button></div></div>
 <p id="accsay" role="status"></p></section></div>
+<div id="naming" class="panel" hidden><section role="dialog" aria-label="Name"><header><h2>Name</h2><button id="nameoff">Close</button></header>
+<form id="nameform" autocomplete="off"><label>Your ninja's name<input id="myname" autocomplete="off" spellcheck="false" maxlength="14"></label><label>What people call you<input id="mycall" autocomplete="off" spellcheck="false" maxlength="14" placeholder="Same as your name"></label><p id="namesay" aria-live="polite"></p><p class="note">Use a made-up name, not your real full name. <span id="netname"></span></p><button id="nameok" class="main">Save my name</button></form></section></div>
 <div id="online" class="panel" hidden><section role="dialog" aria-label="Multiplayer"><header><h2>Multiplayer</h2><button id="netdone" class="main">Done</button></header>
 <p class="row"><span>Your ninja name: <b id="nick"></b></span><button id="newnick">New name</button></p>
 <div id="offline"><div class="card"><h3>Your server ID</h3><b id="sid"></b><div class="row"><button id="host" class="main">Start my server</button><button id="copy">Copy ID</button></div></div>
@@ -72,6 +74,8 @@
 <script src="js/cuts.js"></script>
 <script src="js/walk.js"></script>
 <script src="js/world.js"></script>
+<script src="js/traffic.js"></script>
+<script src="js/names.js"></script>
 <script src="js/welcome.js"></script>
 <script src="js/dojo.js"></script>
 <script src="js/dream.js"></script>
